@@ -40,7 +40,7 @@ export default function LibraryPage() {
               <CardDescription>{article.summary}</CardDescription>
             </CardContent>
             <div className="p-6 pt-0">
-                <Link href="#" className="text-primary font-semibold hover:underline">Leia mais &rarr;</Link>
+                <Link href={`/library/${article.slug}`} className="text-primary font-semibold hover:underline">Leia mais &rarr;</Link>
             </div>
           </Card>
         ))}
