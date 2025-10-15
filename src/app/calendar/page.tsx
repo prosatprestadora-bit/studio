@@ -13,12 +13,6 @@ export default function CosmicCalendarPage() {
   
   const eventDates = Object.keys(cosmicCalendarEvents).map(dateStr => new Date(dateStr.replace(/-/g, '/')));
 
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  const pastEventDates = eventDates.filter(d => d < today);
-  const futureEventDates = eventDates.filter(d => d >= today);
-
   const selectedDayEvents = date ? cosmicCalendarEvents[format(date, 'yyyy-MM-dd') as keyof typeof cosmicCalendarEvents] : [];
 
   return (
@@ -36,13 +30,9 @@ export default function CosmicCalendarPage() {
                     selected={date}
                     onSelect={setDate}
                     className="p-0"
-                    modifiers={{ 
-                      future: futureEventDates,
-                      past: pastEventDates,
-                    }}
+                    modifiers={{ events: eventDates }}
                     modifiersClassNames={{
-                        future: "bg-primary/20 text-primary-foreground border-primary/50",
-                        past: "bg-muted/80 text-muted-foreground border-muted/50 opacity-70",
+                        events: "bg-primary/20 text-primary-foreground border-primary/50",
                     }}
                     locale={ptBR}
                 />
