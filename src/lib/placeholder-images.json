@@ -7,6 +7,12 @@
       "imageHint": "cartas de tarô"
     },
     {
+      "id": "tarot-card-back",
+      "description": "O verso de uma carta de tarô.",
+      "imageUrl": "https://picsum.photos/seed/108/600/400",
+      "imageHint": "verso da carta"
+    },
+    {
       "id": "crystal-collection",
       "description": "Uma coleção de cristais de cura em uma superfície de madeira.",
       "imageUrl": "https://picsum.photos/seed/102/600/400",

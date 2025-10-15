@@ -3,7 +3,7 @@
 import type { FC, PropsWithChildren } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookOpen, Home, Sparkles, Star } from 'lucide-react';
+import { BookOpen, Home, Sparkles, Star, Layers } from 'lucide-react';
 import {
   SidebarProvider,
   Sidebar,
@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/button';
 const navItems = [
   { href: '/', label: 'Painel', icon: Home },
   { href: '/birth-chart', label: 'Mapa Astral', icon: Star },
+  { href: '/tarot', label: 'Leitura de Tarô', icon: Layers },
   { href: '/library', label: 'Biblioteca Mística', icon: BookOpen },
 ];
 
