@@ -5,7 +5,7 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Calendar } from '@/components/ui/calendar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { cosmicCalendarEvents, type CosmicCalendarEvent } from '@/lib/data';
+import { cosmicCalendarEvents } from '@/lib/data';
 import { Moon, MoveRight } from 'lucide-react';
 
 export default function CosmicCalendarPage() {
