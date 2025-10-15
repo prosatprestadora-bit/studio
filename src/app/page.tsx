@@ -2,11 +2,14 @@
 
 import { useState, useEffect } from 'react';
 import { personalizedDailyHoroscope, type PersonalizedDailyHoroscopeOutput } from '@/ai/flows/personalized-daily-horoscope';
+import { checkZodiacCompatibility, type ZodiacCompatibilityOutput } from '@/ai/flows/zodiac-compatibility';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Sparkles } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Heart, Loader2, Sparkles, Wand2 } from 'lucide-react';
 import { zodiacSigns, type ZodiacSign } from '@/lib/data';
 import { ZodiacIcon } from '@/components/icons/zodiac-icons';
 
@@ -93,6 +96,8 @@ export default function DashboardPage() {
           <ZodiacGrid />
         </CardContent>
       </Card>
+
+      <ZodiacCompatibilityChecker />
     </div>
   );
 }
@@ -143,3 +148,96 @@ const ZodiacGrid = () => (
     ))}
   </div>
 );
+
+const ZodiacCompatibilityChecker = () => {
+  const [sign1, setSign1] = useState<string>('');
+  const [sign2, setSign2] = useState<string>('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<ZodiacCompatibilityOutput | null>(null);
+
+  async function handleCheckCompatibility() {
+    if (!sign1 || !sign2) {
+      setError('Por favor, selecione dois signos para comparar.');
+      return;
+    }
+    
+    try {
+      setLoading(true);
+      setError(null);
+      setResult(null);
+
+      const compatibilityResult = await checkZodiacCompatibility({ sign1, sign2 });
+      setResult(compatibilityResult);
+    } catch (e) {
+      setError('Houve um erro ao verificar a compatibilidade. Tente novamente.');
+      console.error(e);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="font-headline text-2xl">Compatibilidade de Signos</CardTitle>
+        <CardDescription>Descubra como os diferentes signos do zodíaco se relacionam.</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Select onValueChange={setSign1} value={sign1}>
+            <SelectTrigger>
+              <SelectValue placeholder="Escolha o primeiro signo" />
+            </SelectTrigger>
+            <SelectContent>
+              {zodiacSigns.map(sign => (
+                <SelectItem key={sign.name} value={sign.name}>{sign.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+           <Select onValueChange={setSign2} value={sign2}>
+            <SelectTrigger>
+              <SelectValue placeholder="Escolha o segundo signo" />
+            </SelectTrigger>
+            <SelectContent>
+              {zodiacSigns.map(sign => (
+                <SelectItem key={sign.name} value={sign.name}>{sign.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <Button onClick={handleCheckCompatibility} disabled={loading || !sign1 || !sign2}>
+          {loading ? (
+            <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Verificando...</>
+          ) : (
+            <><Heart className="mr-2 h-4 w-4" /> Verificar Compatibilidade</>
+          )}
+        </Button>
+
+        {loading && (
+          <div className="space-y-4 pt-4">
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-5/6" />
+            <Skeleton className="h-4 w-full" />
+          </div>
+        )}
+
+        {error && (
+            <Alert variant="destructive" className="mt-4">
+                <AlertTitle>Erro</AlertTitle>
+                <AlertDescription>{error}</AlertDescription>
+            </Alert>
+        )}
+        
+        {result && (
+          <div className="pt-4 space-y-4 text-lg leading-relaxed animate-in fade-in-50 duration-500">
+             {result.compatibility.split('\n\n').map((paragraph, index) => (
+                <p key={index}>{paragraph.replace(/\n/g, ' ')}</p>
+              ))}
+          </div>
+        )}
+
+      </CardContent>
+    </Card>
+  )
+}
