@@ -161,7 +161,7 @@ const ZodiacCompatibilityChecker = () => {
       setError('Por favor, selecione dois signos para comparar.');
       return;
     }
-    
+
     try {
       setLoading(true);
       setError(null);
@@ -198,7 +198,7 @@ const ZodiacCompatibilityChecker = () => {
            <Select onValueChange={setSign2} value={sign2}>
             <SelectTrigger>
               <SelectValue placeholder="Escolha o segundo signo" />
-            </Trigger>
+            </SelectTrigger>
             <SelectContent>
               {zodiacSigns.map(sign => (
                 <SelectItem key={sign.name} value={sign.name}>{sign.name}</SelectItem>
@@ -236,8 +236,7 @@ const ZodiacCompatibilityChecker = () => {
               ))}
           </div>
         )}
-
       </CardContent>
     </Card>
   );
-}
+};
