@@ -1,5 +1,12 @@
 export const mysticalLibraryArticles = [
   {
+    slug: 'introduction-to-mysticism',
+    title: 'Navegando no Misticismo: Um Guia para Iniciantes',
+    category: 'Misticismo',
+    summary: 'Mergulhe no mundo do misticismo. Este guia explora as práticas fundamentais, a história e as maneiras de integrar a sabedoria mística em sua vida diária para uma maior consciência espiritual.',
+    imageId: 'mystical-symbols',
+  },
+  {
     slug: 'introduction-to-tarot',
     title: 'Uma Introdução à Leitura de Tarô',
     category: 'Tarô',

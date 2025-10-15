@@ -2,39 +2,45 @@
   "placeholderImages": [
     {
       "id": "tarot-reading",
-      "description": "A mystical tarot card reading session.",
+      "description": "Uma sessão mística de leitura de cartas de tarô.",
       "imageUrl": "https://picsum.photos/seed/101/600/400",
-      "imageHint": "tarot cards"
+      "imageHint": "cartas de tarô"
     },
     {
       "id": "crystal-collection",
-      "description": "A collection of healing crystals on a wooden surface.",
+      "description": "Uma coleção de cristais de cura em uma superfície de madeira.",
       "imageUrl": "https://picsum.photos/seed/102/600/400",
-      "imageHint": "healing crystals"
+      "imageHint": "cristais de cura"
     },
     {
       "id": "zodiac-wheel",
-      "description": "An ancient-looking astrological zodiac wheel.",
+      "description": "Uma roda do zodíaco astrológico com aparência antiga.",
       "imageUrl": "https://picsum.photos/seed/103/600/400",
-      "imageHint": "zodiac wheel"
+      "imageHint": "roda do zodíaco"
     },
     {
       "id": "moon-phases",
-      "description": "Illustration showing the different phases of the moon.",
+      "description": "Ilustração mostrando as diferentes fases da lua.",
       "imageUrl": "https://picsum.photos/seed/104/600/400",
-      "imageHint": "moon phases"
+      "imageHint": "fases da lua"
     },
     {
       "id": "planetary-alignment",
-      "description": "A conceptual image of planets aligning in space.",
+      "description": "Uma imagem conceitual de planetas se alinhando no espaço.",
       "imageUrl": "https://picsum.photos/seed/105/600/400",
-      "imageHint": "planets space"
+      "imageHint": "planetas espaço"
     },
     {
       "id": "palmistry-hand",
-      "description": "An illustration of a hand with palmistry lines.",
+      "description": "Uma ilustração de uma mão com as linhas da quiromancia.",
       "imageUrl": "https://picsum.photos/seed/106/600/400",
-      "imageHint": "palmistry illustration"
+      "imageHint": "ilustração quiromancia"
+    },
+    {
+      "id": "mystical-symbols",
+      "description": "Uma coleção de símbolos místicos e esotéricos.",
+      "imageUrl": "https://picsum.photos/seed/107/600/400",
+      "imageHint": "símbolos místicos"
     }
   ]
 }
