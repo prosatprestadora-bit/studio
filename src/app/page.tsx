@@ -5,7 +5,10 @@ import { personalizedDailyHoroscope, type PersonalizedDailyHoroscopeOutput } fro
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Sparkles } from 'lucide-react';
+import { zodiacSigns, type ZodiacSign } from '@/lib/data';
+import { ZodiacIcon } from '@/components/icons/zodiac-icons';
 
 // Mock user birth chart data. In a real app, this would be fetched for the logged-in user.
 const mockBirthChartData = JSON.stringify({
@@ -80,6 +83,16 @@ export default function DashboardPage() {
           )}
         </CardContent>
       </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="font-headline text-2xl">Explore os Signos</CardTitle>
+          <CardDescription>Clique em um signo para aprender mais sobre suas características.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ZodiacGrid />
+        </CardContent>
+      </Card>
     </div>
   );
 }
@@ -98,4 +111,35 @@ const HoroscopeError = ({ message }: { message: string }) => (
     <AlertTitle>Ah, não!</AlertTitle>
     <AlertDescription>{message}</AlertDescription>
   </Alert>
+);
+
+const ZodiacGrid = () => (
+  <div className="grid grid-cols-3 gap-4 sm:grid-cols-4 md:grid-cols-6">
+    {zodiacSigns.map((sign) => (
+      <Dialog key={sign.name}>
+        <DialogTrigger asChild>
+          <button className="flex flex-col items-center justify-center gap-2 rounded-lg border bg-card p-4 text-center transition-all hover:bg-accent hover:shadow-lg hover:-translate-y-1">
+            <ZodiacIcon sign={sign.name} className="h-10 w-10 text-primary" />
+            <span className="text-sm font-medium">{sign.name}</span>
+          </button>
+        </DialogTrigger>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-4 font-headline text-3xl">
+              <ZodiacIcon sign={sign.name} className="h-8 w-8 text-primary" />
+              {sign.name}
+            </DialogTitle>
+            <p className="text-sm text-muted-foreground pt-1">{sign.dateRange}</p>
+          </DialogHeader>
+          <div className="space-y-4 py-4 text-left">
+            <p className="leading-relaxed">{sign.description}</p>
+            <div>
+              <h4 className="font-semibold">Elemento:</h4>
+              <p>{sign.element}</p>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    ))}
+  </div>
 );
