@@ -9,8 +9,8 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Heart, Loader2, Sparkles, Wand2 } from 'lucide-react';
-import { zodiacSigns, type ZodiacSign } from '@/lib/data';
+import { Heart, Loader2, Sparkles } from 'lucide-react';
+import { zodiacSigns } from '@/lib/data';
 import { ZodiacIcon } from '@/components/icons/zodiac-icons';
 
 // Mock user birth chart data. In a real app, this would be fetched for the logged-in user.
@@ -198,7 +198,7 @@ const ZodiacCompatibilityChecker = () => {
            <Select onValueChange={setSign2} value={sign2}>
             <SelectTrigger>
               <SelectValue placeholder="Escolha o segundo signo" />
-            </SelectTrigger>
+            </Trigger>
             <SelectContent>
               {zodiacSigns.map(sign => (
                 <SelectItem key={sign.name} value={sign.name}>{sign.name}</SelectItem>
@@ -239,5 +239,5 @@ const ZodiacCompatibilityChecker = () => {
 
       </CardContent>
     </Card>
-  )
+  );
 }
