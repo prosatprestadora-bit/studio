@@ -1,3 +1,5 @@
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -20,29 +22,31 @@ export default function LibraryPage() {
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {articlesWithImages.map((article) => (
-          <Card key={article.slug} className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-primary/20 hover:border-primary/50 hover:-translate-y-1">
-            {article.image && (
-                <div className="relative h-48 w-full">
-                    <Image
-                        src={article.image.imageUrl}
-                        alt={article.image.description}
-                        fill
-                        className="object-cover"
-                        data-ai-hint={article.image.imageHint}
-                    />
-                </div>
-            )}
-            <CardHeader>
-              <Badge variant="secondary" className="w-fit">{article.category}</Badge>
-              <CardTitle className="font-headline text-xl pt-2">{article.title}</CardTitle>
-            </CardHeader>
-            <CardContent className="flex-grow">
-              <CardDescription>{article.summary}</CardDescription>
-            </CardContent>
-            <div className="p-6 pt-0">
-                <Link href={`/library/${article.slug}`} className="text-primary font-semibold hover:underline">Leia mais &rarr;</Link>
-            </div>
-          </Card>
+          <Link href={`/library/${article.slug}`} key={article.slug} passHref>
+            <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-primary/20 hover:border-primary/50 hover:-translate-y-1 h-full">
+              {article.image && (
+                  <div className="relative h-48 w-full">
+                      <Image
+                          src={article.image.imageUrl}
+                          alt={article.image.description}
+                          fill
+                          className="object-cover"
+                          data-ai-hint={article.image.imageHint}
+                      />
+                  </div>
+              )}
+              <CardHeader>
+                <Badge variant="secondary" className="w-fit">{article.category}</Badge>
+                <CardTitle className="font-headline text-xl pt-2">{article.title}</CardTitle>
+              </CardHeader>
+              <CardContent className="flex-grow">
+                <CardDescription>{article.summary}</CardDescription>
+              </CardContent>
+              <div className="p-6 pt-0">
+                  <span className="text-primary font-semibold hover:underline">Leia mais &rarr;</span>
+              </div>
+            </Card>
+          </Link>
         ))}
       </div>
     </div>
