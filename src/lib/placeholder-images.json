@@ -1,3 +1,40 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "tarot-reading",
+      "description": "A mystical tarot card reading session.",
+      "imageUrl": "https://picsum.photos/seed/101/600/400",
+      "imageHint": "tarot cards"
+    },
+    {
+      "id": "crystal-collection",
+      "description": "A collection of healing crystals on a wooden surface.",
+      "imageUrl": "https://picsum.photos/seed/102/600/400",
+      "imageHint": "healing crystals"
+    },
+    {
+      "id": "zodiac-wheel",
+      "description": "An ancient-looking astrological zodiac wheel.",
+      "imageUrl": "https://picsum.photos/seed/103/600/400",
+      "imageHint": "zodiac wheel"
+    },
+    {
+      "id": "moon-phases",
+      "description": "Illustration showing the different phases of the moon.",
+      "imageUrl": "https://picsum.photos/seed/104/600/400",
+      "imageHint": "moon phases"
+    },
+    {
+      "id": "planetary-alignment",
+      "description": "A conceptual image of planets aligning in space.",
+      "imageUrl": "https://picsum.photos/seed/105/600/400",
+      "imageHint": "planets space"
+    },
+    {
+      "id": "palmistry-hand",
+      "description": "An illustration of a hand with palmistry lines.",
+      "imageUrl": "https://picsum.photos/seed/106/600/400",
+      "imageHint": "palmistry illustration"
+    }
+  ]
 }
