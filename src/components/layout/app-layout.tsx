@@ -3,7 +3,7 @@
 import type { FC, PropsWithChildren } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookOpen, Calendar, Home, Sparkles, Star } from 'lucide-react';
+import { BookOpen, Home, Sparkles, Star } from 'lucide-react';
 import {
   SidebarProvider,
   Sidebar,
@@ -21,7 +21,6 @@ const navItems = [
   { href: '/', label: 'Painel', icon: Home },
   { href: '/birth-chart', label: 'Mapa Astral', icon: Star },
   { href: '/library', label: 'Biblioteca Mística', icon: BookOpen },
-  { href: '/calendar', label: 'Calendário Cósmico', icon: Calendar },
 ];
 
 export const AppLayout: FC<PropsWithChildren> = ({ children }) => {

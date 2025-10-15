@@ -51,19 +51,3 @@ export const mysticalLibraryArticles = [
 ];
 
 export type MysticalLibraryArticle = typeof mysticalLibraryArticles[0];
-
-export const cosmicCalendarEvents = {
-    "2024-08-01": [{ type: 'Trânsito', description: 'Marte entra em Gêmeos' }],
-    "2024-08-04": [{ type: 'Lua', description: 'Lua Nova em Leão' }],
-    "2024-08-12": [{ type: 'Trânsito', description: 'Mercúrio Retrógrado começa' }],
-    "2024-08-19": [{ type: 'Lua', description: 'Lua Cheia em Aquário' }],
-    "2024-08-28": [{ type: 'Trânsito', description: 'Vênus entra em Libra' }],
-    "2024-09-02": [{ type: 'Lua', description: 'Lua Nova em Virgem' }],
-    "2024-09-17": [{ type: 'Lua', description: 'Lua Cheia em Peixes (Eclipse Lunar)' }],
-    "2024-09-22": [{ type: 'Trânsito', description: 'Sol entra em Libra' }],
-};
-
-export type CosmicCalendarEvent = {
-    type: 'Trânsito' | 'Lua';
-    description: string;
-};
