@@ -23,6 +23,9 @@ import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
+// Defina o e-mail do administrador aqui
+const ADMIN_EMAIL = "admin@example.com";
+
 const formSchema = z.object({
   firstName: z.string().min(2, { message: 'O nome deve ter pelo menos 2 caracteres.' }),
   lastName: z.string().min(2, { message: 'O sobrenome deve ter pelo menos 2 caracteres.' }),
@@ -65,6 +68,7 @@ export default function SignUpPage() {
         lastName: values.lastName,
         birthDate: values.birthDate.toISOString(),
         birthLocation: values.birthLocation,
+        role: values.email === ADMIN_EMAIL ? 'admin' : 'user',
       };
 
       const userDocRef = doc(firestore, `users/${user.uid}/userAccounts/${user.uid}`);
