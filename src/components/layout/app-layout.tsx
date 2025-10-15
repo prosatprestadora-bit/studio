@@ -18,10 +18,10 @@ import {
 import { Button } from '@/components/ui/button';
 
 const navItems = [
-  { href: '/', label: 'Dashboard', icon: Home },
-  { href: '/birth-chart', label: 'Birth Chart', icon: Star },
-  { href: '/library', label: 'Mystical Library', icon: BookOpen },
-  { href: '/calendar', label: 'Cosmic Calendar', icon: Calendar },
+  { href: '/', label: 'Painel', icon: Home },
+  { href: '/birth-chart', label: 'Mapa Astral', icon: Star },
+  { href: '/library', label: 'Biblioteca Mística', icon: BookOpen },
+  { href: '/calendar', label: 'Calendário Cósmico', icon: Calendar },
 ];
 
 export const AppLayout: FC<PropsWithChildren> = ({ children }) => {
@@ -37,7 +37,7 @@ export const AppLayout: FC<PropsWithChildren> = ({ children }) => {
                 <Sparkles className="text-primary" />
               </Link>
             </Button>
-            <h1 className="font-headline text-2xl font-bold text-primary">AstroSelf</h1>
+            <h1 className="font-headline text-2xl font-bold text-primary">AstroSer</h1>
           </div>
         </SidebarHeader>
         <SidebarContent>
@@ -63,7 +63,7 @@ export const AppLayout: FC<PropsWithChildren> = ({ children }) => {
         <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background/80 px-4 backdrop-blur-sm md:hidden">
             <div className="flex items-center gap-2">
                 <SidebarTrigger />
-                <h1 className="font-headline text-xl font-bold text-primary">AstroSelf</h1>
+                <h1 className="font-headline text-xl font-bold text-primary">AstroSer</h1>
             </div>
         </header>
         <main className="flex-1 p-4 md:p-6">{children}</main>

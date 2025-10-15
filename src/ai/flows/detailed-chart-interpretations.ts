@@ -11,12 +11,12 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const DetailedChartInterpretationsInputSchema = z.object({
-  birthChartData: z.string().describe('The user\'s birth chart data in JSON format, including planetary placements and aspects.'),
+  birthChartData: z.string().describe('Os dados do mapa astral do usuário em formato JSON, incluindo posicionamentos planetários e aspectos.'),
 });
 export type DetailedChartInterpretationsInput = z.infer<typeof DetailedChartInterpretationsInputSchema>;
 
 const DetailedChartInterpretationsOutputSchema = z.object({
-  interpretation: z.string().describe('Detailed interpretation of the birth chart, covering planetary placements and aspects.'),
+  interpretation: z.string().describe('Interpretação detalhada do mapa astral, cobrindo posicionamentos planetários e aspectos.'),
 });
 export type DetailedChartInterpretationsOutput = z.infer<typeof DetailedChartInterpretationsOutputSchema>;
 
@@ -28,12 +28,14 @@ const prompt = ai.definePrompt({
   name: 'detailedChartInterpretationsPrompt',
   input: {schema: DetailedChartInterpretationsInputSchema},
   output: {schema: DetailedChartInterpretationsOutputSchema},
-  prompt: `You are an expert astrologer providing detailed interpretations of birth charts.
+  prompt: `Você é um astrólogo especialista que fornece interpretações detalhadas de mapas astrais.
 
-  Based on the provided birth chart data, generate a comprehensive and insightful interpretation, covering planetary placements and aspects.
+  Com base nos dados do mapa astral fornecidos, gere uma interpretação abrangente e perspicaz, cobrindo posicionamentos planetários e aspectos.
 
-  Birth Chart Data:
-  {{birthChartData}}`,
+  Dados do Mapa Astral:
+  {{birthChartData}}
+  
+  Responda em português brasileiro.`,
 });
 
 const detailedChartInterpretationsFlow = ai.defineFlow(

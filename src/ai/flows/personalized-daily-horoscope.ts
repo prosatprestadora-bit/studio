@@ -11,13 +11,13 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const PersonalizedDailyHoroscopeInputSchema = z.object({
-  birthChartData: z.string().describe('The user birth chart data.'),
-  currentDate: z.string().describe('The current date.'),
+  birthChartData: z.string().describe('Os dados do mapa astral do usuário.'),
+  currentDate: z.string().describe('A data atual.'),
 });
 export type PersonalizedDailyHoroscopeInput = z.infer<typeof PersonalizedDailyHoroscopeInputSchema>;
 
 const PersonalizedDailyHoroscopeOutputSchema = z.object({
-  horoscope: z.string().describe('The personalized daily horoscope.'),
+  horoscope: z.string().describe('O horóscopo diário personalizado.'),
 });
 export type PersonalizedDailyHoroscopeOutput = z.infer<typeof PersonalizedDailyHoroscopeOutputSchema>;
 
@@ -31,13 +31,14 @@ const prompt = ai.definePrompt({
   name: 'personalizedDailyHoroscopePrompt',
   input: {schema: PersonalizedDailyHoroscopeInputSchema},
   output: {schema: PersonalizedDailyHoroscopeOutputSchema},
-  prompt: `You are an expert astrologer providing personalized daily horoscopes based on the user's birth chart data and the current date.
+  prompt: `Você é um astrólogo especialista que fornece horóscopos diários personalizados com base nos dados do mapa astral do usuário e na data atual.
 
-  Birth Chart Data: {{{birthChartData}}}
-  Current Date: {{{currentDate}}}
+  Dados do Mapa Astral: {{{birthChartData}}}
+  Data Atual: {{{currentDate}}}
 
-  Provide a personalized daily horoscope that offers insights and guidance for the day.
-  The horoscope should be concise and relevant to the user's astrological profile.
+  Forneça um horóscopo diário personalizado que ofereça insights e orientações para o dia.
+  O horóscopo deve ser conciso e relevante para o perfil astrológico do usuário.
+  Responda em português brasileiro.
   `,
 });
 

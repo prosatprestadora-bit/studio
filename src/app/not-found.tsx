@@ -6,12 +6,12 @@ export default function NotFound() {
   return (
     <div className="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center space-y-6 text-center">
       <Telescope className="h-24 w-24 text-primary" />
-      <h1 className="font-headline text-5xl font-bold">Lost in the Cosmos?</h1>
+      <h1 className="font-headline text-5xl font-bold">Perdido no Cosmos?</h1>
       <p className="max-w-md text-muted-foreground">
-        It seems you've ventured into an unknown quadrant of our universe. The page you're looking for doesn't exist.
+        Parece que você se aventurou em um quadrante desconhecido do nosso universo. A página que você está procurando não existe.
       </p>
       <Button asChild>
-        <Link href="/">Return to the Dashboard</Link>
+        <Link href="/">Retornar ao Painel</Link>
       </Button>
     </div>
   );

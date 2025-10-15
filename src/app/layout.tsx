@@ -4,8 +4,8 @@ import { AppLayout } from '@/components/layout/app-layout';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'AstroSelf',
-  description: 'An astrology and mysticism app for self-discovery.',
+  title: 'AstroSer',
+  description: 'Um aplicativo de astrologia e misticismo para autodescoberta.',
   icons: {
     icon: '/favicon.ico',
   },
@@ -17,7 +17,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="pt-BR" className="dark">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

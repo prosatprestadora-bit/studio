@@ -1,44 +1,44 @@
 export const mysticalLibraryArticles = [
   {
     slug: 'introduction-to-tarot',
-    title: 'An Introduction to Tarot Reading',
-    category: 'Tarot',
-    summary: 'Learn the basics of tarot, from the Major and Minor Arcana to simple spreads for beginners.',
+    title: 'Uma Introdução à Leitura de Tarô',
+    category: 'Tarô',
+    summary: 'Aprenda o básico do tarô, desde os Arcanos Maiores e Menores até tiragens simples para iniciantes.',
     imageId: 'tarot-reading',
   },
   {
     slug: 'healing-with-crystals',
-    title: 'The Power of Healing Crystals',
-    category: 'Crystals',
-    summary: 'Discover how to choose, cleanse, and use crystals like amethyst, rose quartz, and clear quartz for healing and intention setting.',
+    title: 'O Poder dos Cristais de Cura',
+    category: 'Cristais',
+    summary: 'Descubra como escolher, limpar e usar cristais como ametista, quartzo rosa e quartzo transparente para cura e definição de intenções.',
     imageId: 'crystal-collection',
   },
   {
     slug: 'understanding-zodiac-signs',
-    title: 'Understanding the 12 Zodiac Signs',
-    category: 'Astrology',
-    summary: 'A deep dive into the characteristics, strengths, and weaknesses of each of the twelve zodiac signs.',
+    title: 'Entendendo os 12 Signos do Zodíaco',
+    category: 'Astrologia',
+    summary: 'Um mergulho profundo nas características, pontos fortes e fracos de cada um dos doze signos do zodíaco.',
     imageId: 'zodiac-wheel',
   },
   {
     slug: 'working-with-moon-phases',
-    title: 'Working with the Phases of the Moon',
-    category: 'Lunar Cycles',
-    summary: 'Harness the energy of the lunar cycle, from the new moon for setting intentions to the full moon for release.',
+    title: 'Trabalhando com as Fases da Lua',
+    category: 'Ciclos Lunares',
+    summary: 'Utilize a energia do ciclo lunar, desde a lua nova para definir intenções até a lua cheia para liberação.',
     imageId: 'moon-phases',
   },
   {
     slug: 'what-are-planetary-transits',
-    title: 'What are Planetary Transits?',
-    category: 'Astrology',
-    summary: 'Explore how the movement of planets in the sky impacts your personal birth chart and daily life.',
+    title: 'O que são Trânsitos Planetários?',
+    category: 'Astrologia',
+    summary: 'Explore como o movimento dos planetas no céu impacta seu mapa astral pessoal e sua vida diária.',
     imageId: 'planetary-alignment',
   },
     {
     slug: 'basics-of-palmistry',
-    title: 'The Basics of Palmistry',
-    category: 'Divination',
-    summary: 'Uncover the secrets hidden in your hands. An introduction to reading the major lines and mounts.',
+    title: 'O Básico da Quiromancia',
+    category: 'Adivinhação',
+    summary: 'Descubra os segredos escondidos em suas mãos. Uma introdução à leitura das principais linhas e montes.',
     imageId: 'palmistry-hand',
   },
 ];
@@ -46,17 +46,17 @@ export const mysticalLibraryArticles = [
 export type MysticalLibraryArticle = typeof mysticalLibraryArticles[0];
 
 export const cosmicCalendarEvents = {
-    "2024-08-01": [{ type: 'Transit', description: 'Mars enters Gemini' }],
-    "2024-08-04": [{ type: 'Moon', description: 'New Moon in Leo' }],
-    "2024-08-12": [{ type: 'Transit', description: 'Mercury Retrograde begins' }],
-    "2024-08-19": [{ type: 'Moon', description: 'Full Moon in Aquarius' }],
-    "2024-08-28": [{ type: 'Transit', description: 'Venus enters Libra' }],
-    "2024-09-02": [{ type: 'Moon', description: 'New Moon in Virgo' }],
-    "2024-09-17": [{ type: 'Moon', description: 'Full Moon in Pisces (Lunar Eclipse)' }],
-    "2024-09-22": [{ type: 'Transit', description: 'Sun enters Libra' }],
+    "2024-08-01": [{ type: 'Trânsito', description: 'Marte entra em Gêmeos' }],
+    "2024-08-04": [{ type: 'Lua', description: 'Lua Nova em Leão' }],
+    "2024-08-12": [{ type: 'Trânsito', description: 'Mercúrio Retrógrado começa' }],
+    "2024-08-19": [{ type: 'Lua', description: 'Lua Cheia em Aquário' }],
+    "2024-08-28": [{ type: 'Trânsito', description: 'Vênus entra em Libra' }],
+    "2024-09-02": [{ type: 'Lua', description: 'Lua Nova em Virgem' }],
+    "2024-09-17": [{ type: 'Lua', description: 'Lua Cheia em Peixes (Eclipse Lunar)' }],
+    "2024-09-22": [{ type: 'Trânsito', description: 'Sol entra em Libra' }],
 };
 
 export type CosmicCalendarEvent = {
-    type: 'Transit' | 'Moon';
+    type: 'Trânsito' | 'Lua';
     description: string;
 };

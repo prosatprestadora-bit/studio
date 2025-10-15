@@ -9,17 +9,17 @@ import { Sparkles } from 'lucide-react';
 
 // Mock user birth chart data. In a real app, this would be fetched for the logged-in user.
 const mockBirthChartData = JSON.stringify({
-  sun: 'Leo',
-  moon: 'Scorpio',
-  rising: 'Aquarius',
-  planets: {
-    Mercury: 'Leo',
-    Venus: 'Cancer',
-    Mars: 'Virgo',
+  sol: 'Leão',
+  lua: 'Escorpião',
+  ascendente: 'Aquário',
+  planetas: {
+    Mercurio: 'Leão',
+    Venus: 'Câncer',
+    Marte: 'Virgem',
   },
-  aspects: [
-    { planet1: 'Sun', aspect: 'Trine', planet2: 'Mars' },
-    { planet1: 'Moon', aspect: 'Square', planet2: 'Sun' },
+  aspectos: [
+    { planeta1: 'Sol', aspecto: 'Trígono', planeta2: 'Marte' },
+    { planeta1: 'Lua', aspecto: 'Quadratura', planeta2: 'Sol' },
   ],
 });
 
@@ -32,7 +32,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     const today = new Date();
-    setCurrentDate(today.toLocaleDateString('en-US', {
+    setCurrentDate(today.toLocaleDateString('pt-BR', {
         year: 'numeric',
         month: 'long',
         day: 'numeric',
@@ -48,7 +48,7 @@ export default function DashboardPage() {
         });
         setHoroscope(result);
       } catch (e) {
-        setError('Failed to generate your personalized horoscope. Please try again later.');
+        setError('Falha ao gerar seu horóscopo personalizado. Por favor, tente novamente mais tarde.');
         console.error(e);
       } finally {
         setLoading(false);
@@ -60,17 +60,17 @@ export default function DashboardPage() {
   return (
     <div className="container mx-auto max-w-4xl space-y-8 animate-in fade-in-50 duration-500">
       <header className="space-y-2">
-        <h1 className="font-headline text-4xl md:text-5xl font-bold tracking-tight">Your Daily Reading</h1>
-        <p className="text-lg text-muted-foreground">{currentDate || 'Loading date...'}</p>
+        <h1 className="font-headline text-4xl md:text-5xl font-bold tracking-tight">Sua Leitura Diária</h1>
+        <p className="text-lg text-muted-foreground">{currentDate || 'Carregando data...'}</p>
       </header>
 
       <Card className="bg-card/50 border-primary/20 shadow-lg shadow-primary/10">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 font-headline text-2xl">
             <Sparkles className="text-primary" />
-            Personalized Horoscope
+            Horóscopo Personalizado
           </CardTitle>
-          <CardDescription>Insights for your day, tailored to your unique birth chart.</CardDescription>
+          <CardDescription>Insights para o seu dia, adaptados ao seu mapa astral único.</CardDescription>
         </CardHeader>
         <CardContent>
           {loading && <HoroscopeSkeleton />}
@@ -95,7 +95,7 @@ const HoroscopeSkeleton = () => (
 
 const HoroscopeError = ({ message }: { message: string }) => (
   <Alert variant="destructive">
-    <AlertTitle>Oh no!</AlertTitle>
+    <AlertTitle>Ah, não!</AlertTitle>
     <AlertDescription>{message}</AlertDescription>
   </Alert>
 );

@@ -17,12 +17,13 @@ import { CalendarIcon, Loader2, Wand2 } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 
 const formSchema = z.object({
-  name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
-  birthDate: z.date({ required_error: 'A date of birth is required.' }),
-  birthTime: z.string().regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, { message: 'Invalid time format (HH:MM).' }),
-  birthPlace: z.string().min(2, { message: 'Birth place is required.' }),
+  name: z.string().min(2, { message: 'O nome deve ter pelo menos 2 caracteres.' }),
+  birthDate: z.date({ required_error: 'A data de nascimento é obrigatória.' }),
+  birthTime: z.string().regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, { message: 'Formato de hora inválido (HH:MM).' }),
+  birthPlace: z.string().min(2, { message: 'O local de nascimento é obrigatório.' }),
 });
 
 type BirthChartFormValues = z.infer<typeof formSchema>;
@@ -50,13 +51,13 @@ export default function BirthChartPage() {
       setFormData(values);
 
       const simulatedBirthChartData = {
-        name: values.name,
-        birthDate: values.birthDate.toISOString().split('T')[0],
-        birthTime: values.birthTime,
-        birthPlace: values.birthPlace,
-        sunSign: 'Leo',
-        moonSign: 'Pisces',
-        risingSign: 'Sagittarius'
+        nome: values.name,
+        dataNascimento: values.birthDate.toISOString().split('T')[0],
+        horaNascimento: values.birthTime,
+        localNascimento: values.birthPlace,
+        signoSol: 'Leão',
+        signoLua: 'Peixes',
+        ascendente: 'Sagitário'
       };
       
       const result = await detailedChartInterpretations({
@@ -65,7 +66,7 @@ export default function BirthChartPage() {
 
       setInterpretation(result);
     } catch (e) {
-      setError('Failed to generate your birth chart interpretation. Please try again.');
+      setError('Falha ao gerar a interpretação do seu mapa astral. Por favor, tente novamente.');
       console.error(e);
     } finally {
       setLoading(false);
@@ -75,14 +76,14 @@ export default function BirthChartPage() {
   return (
     <div className="container mx-auto max-w-4xl space-y-8 animate-in fade-in-50 duration-500">
       <header className="space-y-2">
-        <h1 className="font-headline text-4xl md:text-5xl font-bold tracking-tight">Your Natal Chart</h1>
-        <p className="text-lg text-muted-foreground">Discover the cosmic blueprint of your soul.</p>
+        <h1 className="font-headline text-4xl md:text-5xl font-bold tracking-tight">Seu Mapa Astral</h1>
+        <p className="text-lg text-muted-foreground">Descubra o projeto cósmico da sua alma.</p>
       </header>
 
       <Card>
         <CardHeader>
-          <CardTitle>Calculate Your Chart</CardTitle>
-          <CardDescription>Enter your birth details to generate a personalized interpretation.</CardDescription>
+          <CardTitle>Calcule seu Mapa</CardTitle>
+          <CardDescription>Insira seus dados de nascimento para gerar uma interpretação personalizada.</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -93,8 +94,8 @@ export default function BirthChartPage() {
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Full Name</FormLabel>
-                      <FormControl><Input placeholder="e.g. Nova Starlight" {...field} /></FormControl>
+                      <FormLabel>Nome Completo</FormLabel>
+                      <FormControl><Input placeholder="ex: Nova Starlight" {...field} /></FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -104,7 +105,7 @@ export default function BirthChartPage() {
                   name="birthDate"
                   render={({ field }) => (
                      <FormItem className="flex flex-col">
-                      <FormLabel>Date of Birth</FormLabel>
+                      <FormLabel>Data de Nascimento</FormLabel>
                       <Popover>
                         <PopoverTrigger asChild>
                           <FormControl>
@@ -116,9 +117,9 @@ export default function BirthChartPage() {
                               )}
                             >
                               {field.value ? (
-                                format(field.value, "PPP")
+                                format(field.value, "PPP", { locale: ptBR })
                               ) : (
-                                <span>Pick a date</span>
+                                <span>Escolha uma data</span>
                               )}
                               <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                             </Button>
@@ -133,6 +134,7 @@ export default function BirthChartPage() {
                               date > new Date() || date < new Date("1900-01-01")
                             }
                             initialFocus
+                            locale={ptBR}
                           />
                         </PopoverContent>
                       </Popover>
@@ -145,8 +147,8 @@ export default function BirthChartPage() {
                   name="birthTime"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Time of Birth (24h)</FormLabel>
-                      <FormControl><Input placeholder="e.g. 14:30" {...field} type="time" /></FormControl>
+                      <FormLabel>Hora de Nascimento (24h)</FormLabel>
+                      <FormControl><Input placeholder="ex: 14:30" {...field} type="time" /></FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -156,8 +158,8 @@ export default function BirthChartPage() {
                   name="birthPlace"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>City of Birth</FormLabel>
-                      <FormControl><Input placeholder="e.g. New York, USA" {...field} /></FormControl>
+                      <FormLabel>Cidade de Nascimento</FormLabel>
+                      <FormControl><Input placeholder="ex: São Paulo, Brasil" {...field} /></FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -165,9 +167,9 @@ export default function BirthChartPage() {
               </div>
               <Button type="submit" disabled={loading} className="w-full md:w-auto">
                 {loading ? (
-                  <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Generating...</>
+                  <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Gerando...</>
                 ) : (
-                  <><Wand2 className="mr-2 h-4 w-4" /> Interpret My Chart</>
+                  <><Wand2 className="mr-2 h-4 w-4" /> Interpretar meu Mapa</>
                 )}
               </Button>
             </form>
@@ -204,7 +206,7 @@ const InterpretationSkeleton = () => (
 
 const InterpretationError = ({ message }: { message: string }) => (
     <Alert variant="destructive" className="mt-8">
-        <AlertTitle>Interpretation Error</AlertTitle>
+        <AlertTitle>Erro na Interpretação</AlertTitle>
         <AlertDescription>{message}</AlertDescription>
     </Alert>
 )
@@ -212,8 +214,8 @@ const InterpretationError = ({ message }: { message: string }) => (
 const InterpretationResult = ({ interpretation, formData }: { interpretation: string; formData: BirthChartFormValues }) => (
     <Card className="mt-8 animate-in fade-in-50 duration-500">
         <CardHeader>
-            <CardTitle className="font-headline text-3xl">Interpretation for {formData.name}</CardTitle>
-            <CardDescription>{format(formData.birthDate, 'PPP')} at {formData.birthTime}, in {formData.birthPlace}</CardDescription>
+            <CardTitle className="font-headline text-3xl">Interpretação para {formData.name}</CardTitle>
+            <CardDescription>{format(formData.birthDate, 'PPP', { locale: ptBR })} às {formData.birthTime}, em {formData.birthPlace}</CardDescription>
         </CardHeader>
         <CardContent>
             <div className="text-lg leading-relaxed space-y-4">

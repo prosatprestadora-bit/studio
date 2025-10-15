@@ -14,8 +14,8 @@ export default function LibraryPage() {
   return (
     <div className="container mx-auto max-w-6xl space-y-8 animate-in fade-in-50 duration-500">
       <header className="space-y-2">
-        <h1 className="font-headline text-4xl md:text-5xl font-bold tracking-tight">Mystical Library</h1>
-        <p className="text-lg text-muted-foreground">Explore ancient wisdom and modern mysticism.</p>
+        <h1 className="font-headline text-4xl md:text-5xl font-bold tracking-tight">Biblioteca Mística</h1>
+        <p className="text-lg text-muted-foreground">Explore a sabedoria antiga e o misticismo moderno.</p>
       </header>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -40,7 +40,7 @@ export default function LibraryPage() {
               <CardDescription>{article.summary}</CardDescription>
             </CardContent>
             <div className="p-6 pt-0">
-                <Link href="#" className="text-primary font-semibold hover:underline">Read more &rarr;</Link>
+                <Link href="#" className="text-primary font-semibold hover:underline">Leia mais &rarr;</Link>
             </div>
           </Card>
         ))}
