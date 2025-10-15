@@ -11,7 +11,13 @@ import { Moon, MoveRight } from 'lucide-react';
 export default function CosmicCalendarPage() {
   const [date, setDate] = useState<Date | undefined>(new Date());
   
-  const eventDates = Object.keys(cosmicCalendarEvents).map(dateStr => new Date(dateStr));
+  const eventDates = Object.keys(cosmicCalendarEvents).map(dateStr => new Date(dateStr.replace(/-/g, '/')));
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const pastEventDates = eventDates.filter(d => d < today);
+  const futureEventDates = eventDates.filter(d => d >= today);
 
   const selectedDayEvents = date ? cosmicCalendarEvents[format(date, 'yyyy-MM-dd') as keyof typeof cosmicCalendarEvents] : [];
 
@@ -30,9 +36,13 @@ export default function CosmicCalendarPage() {
                     selected={date}
                     onSelect={setDate}
                     className="p-0"
-                    modifiers={{ highlighted: eventDates }}
+                    modifiers={{ 
+                      future: futureEventDates,
+                      past: pastEventDates,
+                    }}
                     modifiersClassNames={{
-                        highlighted: "bg-primary/20 text-primary-foreground border-primary/50",
+                        future: "bg-primary/20 text-primary-foreground border-primary/50",
+                        past: "bg-muted/80 text-muted-foreground border-muted/50 opacity-70",
                     }}
                     locale={ptBR}
                 />
@@ -43,7 +53,7 @@ export default function CosmicCalendarPage() {
             <Card>
                 <CardHeader>
                     <CardTitle className="font-headline text-2xl">
-                        {date ? format(date, 'd \'de\' MMMM \'de\' yyyy', { locale: ptBR }) : 'Selecione um dia'}
+                        {date ? format(date, 'd \\'de\\' MMMM \\'de\\' yyyy', { locale: ptBR }) : 'Selecione um dia'}
                     </CardTitle>
                 </CardHeader>
                 <CardContent>
