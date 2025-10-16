@@ -77,7 +77,7 @@ export default function SignUpPage() {
       router.push('/');
     } catch (e: any) {
       if (e.code === 'auth/email-already-in-use') {
-        setError('Este e-mail já está em uso. Por favor, tente outro.');
+        setError('Este e-mail já está em uso. Por favor, tente outro ou faça login.');
       } else {
         setError('Ocorreu um erro ao criar sua conta. Por favor, tente novamente.');
       }
