@@ -17,11 +17,11 @@ import {
   SidebarFooter,
 } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
-import { useAuth } from '@/firebase';
+import { useAuth, useFirestore, useUser, useDoc, useMemoFirebase } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
-import { useUser } from '@/firebase/provider';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '../ui/dropdown-menu';
+import { doc } from 'firebase/firestore';
 
 const navItems = [
   { href: '/', label: 'Painel', icon: Home },
@@ -33,20 +33,35 @@ const navItems = [
 export const AppLayout: FC<PropsWithChildren> = ({ children }) => {
   const pathname = usePathname();
   const auth = useAuth();
+  const firestore = useFirestore();
   const { user } = useUser();
+
+  const userAccountRef = useMemoFirebase(() => {
+    if (!user) return null;
+    return doc(firestore, `users/${user.uid}/userAccounts/${user.uid}`);
+  }, [firestore, user]);
+
+  const { data: userAccount } = useDoc<{ firstName: string; lastName: string; email: string }>(userAccountRef);
 
   const handleSignOut = async () => {
     await signOut(auth);
   };
 
-  const getInitials = (name: string | null | undefined) => {
-    if (!name) return 'U';
-    const names = name.split(' ');
-    if (names.length > 1) {
-      return `${names[0][0]}${names[1][0]}`;
+  const getInitials = (firstName?: string, lastName?: string, email?: string) => {
+    if (firstName && lastName) {
+      return `${firstName[0]}${lastName[0]}`.toUpperCase();
     }
-    return names[0][0];
+    if (firstName) {
+      return firstName[0].toUpperCase();
+    }
+    if (email) {
+      return email[0].toUpperCase();
+    }
+    return 'U';
   }
+  
+  const displayName = userAccount ? `${userAccount.firstName} ${userAccount.lastName}` : user?.email;
+
 
   return (
     <SidebarProvider>
@@ -84,10 +99,10 @@ export const AppLayout: FC<PropsWithChildren> = ({ children }) => {
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="justify-start gap-2 w-full px-2 h-12">
                  <Avatar className="h-8 w-8">
-                  <AvatarImage src={user?.photoURL || ''} alt={user?.displayName || 'User'} />
-                  <AvatarFallback>{getInitials(user?.displayName || user?.email)}</AvatarFallback>
+                  <AvatarImage src={user?.photoURL || ''} alt={displayName || 'User'} />
+                  <AvatarFallback>{getInitials(userAccount?.firstName, userAccount?.lastName, user?.email)}</AvatarFallback>
                 </Avatar>
-                <span className="truncate">{user?.displayName || user?.email}</span>
+                <span className="truncate">{displayName}</span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent className="w-56 mb-2" side="top">
