@@ -1,3 +1,4 @@
+'use client';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import { mysticalLibraryArticles } from '@/lib/data';
@@ -27,7 +28,7 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
         </Button>
         
         {image && (
-          <div className="relative h-64 w-full rounded-lg overflow-hidden">
+          <div className="relative h-64 w-full overflow-hidden rounded-lg">
             <Image
               src={image.imageUrl}
               alt={image.description}
@@ -43,11 +44,11 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
             <h1 className="font-headline text-4xl md:text-5xl font-bold tracking-tight">{article.title}</h1>
         </div>
 
-        <div className="text-lg leading-relaxed space-y-6">
-            <p className="text-muted-foreground">{article.summary}</p>
-            {/* O conteúdo completo do artigo iria aqui. Por enquanto, estamos usando o resumo. */}
+        <div className="prose prose-invert max-w-none text-lg leading-relaxed space-y-6">
+            <p className="text-muted-foreground text-xl">{article.summary}</p>
             <p>{article.summary}</p>
-             <p>{article.summary}</p>
+            <p>{article.summary}</p>
+            <p>{article.summary}</p>
         </div>
       </div>
     </div>
