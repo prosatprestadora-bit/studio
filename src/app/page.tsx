@@ -9,9 +9,11 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Heart, Loader2, Sparkles } from 'lucide-react';
+import { Heart, Loader2, Sparkles, Gift, Copy } from 'lucide-react';
 import { zodiacSigns } from '@/lib/data';
 import { ZodiacIcon } from '@/components/icons/zodiac-icons';
+import { useToast } from "@/hooks/use-toast";
+import { Input } from '@/components/ui/input';
 
 // Mock user birth chart data. In a real app, this would be fetched for the logged-in user.
 const mockBirthChartData = JSON.stringify({
@@ -98,6 +100,8 @@ export default function DashboardPage() {
       </Card>
 
       <ZodiacCompatibilityChecker />
+
+      <ReferAndEarnCard />
     </div>
   );
 }
@@ -236,6 +240,44 @@ const ZodiacCompatibilityChecker = () => {
               ))}
           </div>
         )}
+      </CardContent>
+    </Card>
+  );
+};
+
+const ReferAndEarnCard = () => {
+  const { toast } = useToast();
+  const referralCode = "COSMOS123";
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(referralCode);
+    toast({
+      title: "Copiado!",
+      description: "Seu código de indicação foi copiado para a área de transferência.",
+    });
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 font-headline text-2xl">
+          <Gift className="text-primary" />
+          Indique e Ganhe
+        </CardTitle>
+        <CardDescription>
+          Compartilhe seu código com amigos e ganhe recompensas místicas!
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <p className="text-sm text-muted-foreground">
+          Use o código abaixo para convidar seus amigos para o AstroSer.
+        </p>
+        <div className="flex w-full max-w-sm items-center space-x-2">
+          <Input type="text" value={referralCode} readOnly className="font-mono"/>
+          <Button type="button" size="icon" onClick={handleCopy} aria-label="Copiar código">
+            <Copy className="h-4 w-4" />
+          </Button>
+        </div>
       </CardContent>
     </Card>
   );
