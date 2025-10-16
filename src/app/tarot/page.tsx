@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import Image from 'next/image';
 import { tarotReading, type TarotReadingOutput } from '@/ai/flows/tarot-reading';
 import { Button } from '@/components/ui/button';
@@ -17,13 +17,15 @@ const majorArcana = [
   "O Diabo", "A Torre", "A Estrela", "A Lua", "O Sol", "O Julgamento", "O Mundo"
 ];
 
+const getRandomCard = () => majorArcana[Math.floor(Math.random() * majorArcana.length)];
+
 export default function TarotPage() {
   const [interpretation, setInterpretation] = useState<TarotReadingOutput | null>(null);
   const [drawnCard, setDrawnCard] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const cardBackImage = PlaceHolderImages.find(img => img.id === 'tarot-card-back');
+  const cardBackImage = useMemo(() => PlaceHolderImages.find(img => img.id === 'tarot-card-back'), []);
 
   async function handleDrawCard() {
     try {
@@ -31,7 +33,7 @@ export default function TarotPage() {
       setError(null);
       setInterpretation(null);
       
-      const randomCard = majorArcana[Math.floor(Math.random() * majorArcana.length)];
+      const randomCard = getRandomCard();
       setDrawnCard(randomCard);
       
       const result = await tarotReading({ cardName: randomCard });
