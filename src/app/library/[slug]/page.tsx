@@ -45,9 +45,10 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
 
         <div className="prose prose-invert max-w-none text-lg leading-relaxed space-y-6">
             <p className="text-muted-foreground text-xl">{article.summary}</p>
-            <p>{article.summary}</p>
-            <p>{article.summary}</p>
-            <p>{article.summary}</p>
+            <p>Este é um parágrafo de exemplo que simula o conteúdo do artigo. {article.summary}</p>
+            <p>Aprofundando no tópico, podemos explorar como os conceitos de {article.category.toLowerCase()} se aplicam no dia a dia. {article.summary}</p>
+            <p>É fascinante considerar as implicações mais profundas deste assunto. {article.summary}</p>
+            <p>Para concluir, a jornada pelo {article.category.toLowerCase()} é contínua e cheia de descobertas. {article.summary}</p>
         </div>
       </div>
     </div>
