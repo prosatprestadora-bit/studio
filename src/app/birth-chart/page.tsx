@@ -50,18 +50,15 @@ export default function BirthChartPage() {
       setInterpretation(null);
       setFormData(values);
 
-      const simulatedBirthChartData = {
+      const birthChartDataForAI = {
         nome: values.name,
         dataNascimento: values.birthDate.toISOString().split('T')[0],
         horaNascimento: values.birthTime,
         localNascimento: values.birthPlace,
-        signoSol: 'Leão',
-        signoLua: 'Peixes',
-        ascendente: 'Sagitário'
       };
       
       const result = await detailedChartInterpretations({
-        birthChartData: JSON.stringify(simulatedBirthChartData, null, 2),
+        birthChartData: JSON.stringify(birthChartDataForAI, null, 2),
       });
 
       setInterpretation(result);
