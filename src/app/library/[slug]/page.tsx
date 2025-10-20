@@ -7,8 +7,9 @@ import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 
-export default function ArticlePage({ params }: { params: { slug: string } }) {
-  const article = mysticalLibraryArticles.find((a) => a.slug === params.slug);
+export default async function ArticlePage({ params }: { params: { slug: string } }) {
+  const resolvedParams = await params;
+  const article = mysticalLibraryArticles.find((a) => a.slug === resolvedParams.slug);
 
   if (!article) {
     notFound();
