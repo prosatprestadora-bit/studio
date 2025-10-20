@@ -24,7 +24,7 @@ import { cn } from '@/lib/utils';
 import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
 // Defina o e-mail do administrador aqui
-const ADMIN_EMAIL = "admin@example.com";
+const ADMIN_EMAIL = "karla@exemplo.com";
 
 const formSchema = z.object({
   firstName: z.string().min(2, { message: 'O nome deve ter pelo menos 2 caracteres.' }),
