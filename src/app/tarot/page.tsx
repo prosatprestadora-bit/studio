@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Image from 'next/image';
 import { tarotReading, type TarotReadingOutput } from '@/ai/flows/tarot-reading';
 import { Button } from '@/components/ui/button';
@@ -33,6 +33,7 @@ export default function TarotPage() {
       setError(null);
       setInterpretation(null);
       
+      // A seleção do card acontece aqui, no lado do cliente, em resposta a um evento.
       const randomCard = getRandomCard();
       setDrawnCard(randomCard);
       
