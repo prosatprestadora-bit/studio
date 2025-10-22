@@ -17,6 +17,7 @@ const majorArcana = [
   "O Diabo", "A Torre", "A Estrela", "A Lua", "O Sol", "O Julgamento", "O Mundo"
 ];
 
+// Mova a função para fora para que não seja recriada em cada renderização
 const getRandomCard = () => majorArcana[Math.floor(Math.random() * majorArcana.length)];
 
 export default function TarotPage() {
@@ -25,21 +26,26 @@ export default function TarotPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // A imagem de fundo do cartão pode ser memoizada
   const cardBackImage = useMemo(() => PlaceHolderImages.find(img => img.id === 'tarot-card-back'), []);
 
+  // Use `useEffect` para lidar com a lógica que deve ser executada somente no cliente
+  useEffect(() => {
+    // Essa lógica não precisa mais estar em um `useEffect` aqui porque a busca agora é acionada por um clique
+  }, []);
+
   async function handleDrawCard() {
+    // A seleção do cartão acontece aqui, no lado do cliente, em resposta a um evento do usuário
+    const randomCard = getRandomCard();
+    setDrawnCard(randomCard);
+    
+    setLoading(true);
+    setError(null);
+    setInterpretation(null);
+    
     try {
-      setLoading(true);
-      setError(null);
-      setInterpretation(null);
-      
-      // A seleção do card acontece aqui, no lado do cliente, em resposta a um evento.
-      const randomCard = getRandomCard();
-      setDrawnCard(randomCard);
-      
       const result = await tarotReading({ cardName: randomCard });
       setInterpretation(result);
-
     } catch (e) {
       setError('Falha ao obter a interpretação da sua carta. Por favor, tente novamente.');
       console.error(e);
