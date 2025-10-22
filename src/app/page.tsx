@@ -55,8 +55,12 @@ export default function DashboardPage() {
           currentDate: new Date().toISOString().split('T')[0],
         });
         setHoroscope(result);
-      } catch (e) {
-        setError('Falha ao gerar seu horóscopo personalizado. Por favor, tente novamente mais tarde.');
+      } catch (e: any) {
+        if (e.message?.includes('503 Service Unavailable')) {
+          setError('Nossos guias cósmicos estão muito ocupados no momento. Por favor, tente novamente mais tarde.');
+        } else {
+          setError('Falha ao gerar seu horóscopo personalizado. Por favor, tente novamente mais tarde.');
+        }
         console.error(e);
       } finally {
         setLoading(false);
