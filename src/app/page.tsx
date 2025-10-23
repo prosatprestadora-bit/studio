@@ -36,7 +36,7 @@ export default function DashboardPage() {
   const [horoscope, setHoroscope] = useState<PersonalizedDailyHoroscopeOutput | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [currentDate, setCurrentDate] = useState('');
+  const [currentDate, setCurrentDate] = useState<string | null>(null);
 
   useEffect(() => {
     const today = new Date();
@@ -56,7 +56,7 @@ export default function DashboardPage() {
         });
         setHoroscope(result);
       } catch (e: any) {
-        if (e.message?.includes('503 Service Unavailable')) {
+        if (e.message?.includes('503 Service Unavailable') || e.message?.includes('The model is overloaded')) {
           setError('Nossos guias cósmicos estão muito ocupados no momento. Por favor, tente novamente mais tarde.');
         } else {
           setError('Falha ao gerar seu horóscopo personalizado. Por favor, tente novamente mais tarde.');
