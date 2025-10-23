@@ -177,8 +177,12 @@ const ZodiacCompatibilityChecker = () => {
 
       const compatibilityResult = await checkZodiacCompatibility({ sign1, sign2 });
       setResult(compatibilityResult);
-    } catch (e) {
-      setError('Houve um erro ao verificar a compatibilidade. Tente novamente.');
+    } catch (e: any) {
+      if (e.message?.includes('503 Service Unavailable') || e.message?.includes('The model is overloaded')) {
+        setError('O serviço de compatibilidade está ocupado. Por favor, tente novamente mais tarde.');
+      } else {
+        setError('Houve um erro ao verificar a compatibilidade. Tente novamente.');
+      }
       console.error(e);
     } finally {
       setLoading(false);
