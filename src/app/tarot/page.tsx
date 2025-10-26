@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Image from 'next/image';
 import { tarotReading, type TarotReadingOutput } from '@/ai/flows/tarot-reading';
 import { Button } from '@/components/ui/button';
@@ -17,6 +17,7 @@ const majorArcana = [
   "O Diabo", "A Torre", "A Estrela", "A Lua", "O Sol", "O Julgamento", "O Mundo"
 ];
 
+// This function will only be called inside useEffect or event handlers.
 const getRandomCard = () => majorArcana[Math.floor(Math.random() * majorArcana.length)];
 
 export default function TarotPage() {
@@ -24,26 +25,36 @@ export default function TarotPage() {
   const [drawnCard, setDrawnCard] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isDrawing, setIsDrawing] = useState(false);
 
   const cardBackImage = useMemo(() => PlaceHolderImages.find(img => img.id === 'tarot-card-back'), []);
 
-  async function handleDrawCard() {
-    const randomCard = getRandomCard();
-    
-    setLoading(true);
-    setError(null);
-    setInterpretation(null);
-    setDrawnCard(randomCard); // Set drawn card after starting loading
-    
-    try {
-      const result = await tarotReading({ cardName: randomCard });
-      setInterpretation(result);
-    } catch (e) {
-      setError('Falha ao obter a interpretação da sua carta. Por favor, tente novamente.');
-      console.error(e);
-    } finally {
-      setLoading(false);
+  useEffect(() => {
+    if (isDrawing && drawnCard) {
+      async function getInterpretation() {
+        setLoading(true);
+        setError(null);
+        setInterpretation(null);
+        try {
+          const result = await tarotReading({ cardName: drawnCard });
+          setInterpretation(result);
+        } catch (e) {
+          setError('Falha ao obter a interpretação da sua carta. Por favor, tente novamente.');
+          console.error(e);
+        } finally {
+          setLoading(false);
+          setIsDrawing(false); // Reset drawing state
+        }
+      }
+      getInterpretation();
     }
+  }, [isDrawing, drawnCard]);
+
+
+  function handleDrawCard() {
+    // Set the card name and trigger the useEffect
+    setDrawnCard(getRandomCard());
+    setIsDrawing(true);
   }
 
   function handleReset() {
@@ -51,6 +62,7 @@ export default function TarotPage() {
     setInterpretation(null);
     setError(null);
     setLoading(false);
+    setIsDrawing(false);
   }
 
   return (
@@ -79,8 +91,9 @@ export default function TarotPage() {
                         />
                     </div>
                 )}
-              <Button onClick={handleDrawCard} disabled={loading} size="lg" className="mt-4">
-                <Wand2 className="mr-2 h-4 w-4" /> Puxar uma Carta
+              <Button onClick={handleDrawCard} disabled={loading || isDrawing} size="lg" className="mt-4">
+                {isDrawing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />}
+                Puxar uma Carta
               </Button>
             </CardContent>
           </Card>
