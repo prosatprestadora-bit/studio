@@ -77,12 +77,11 @@ export default function BirthChartPage() {
 
       setInterpretation(result);
     } catch (e: any) {
-       if (e.message?.includes('API key') || e.message?.includes('suspended')) {
+       if (e.message?.includes('API key') || e.message?.includes('suspended') || e.message?.includes('expired')) {
         setError('Sua chave de API é inválida ou expirou. Por favor, gere uma nova chave no Google AI Studio e atualize-a na página de Configurações.');
       } else {
         setError('Falha ao gerar a interpretação do seu mapa astral. Por favor, tente novamente.');
       }
-      console.error(e);
     } finally {
       setLoading(false);
     }

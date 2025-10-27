@@ -71,14 +71,13 @@ export default function DashboardPage() {
         });
         setHoroscope(result);
       } catch (e: any) {
-         if (e.message?.includes('API key') || e.message?.includes('suspended')) {
+         if (e.message?.includes('API key') || e.message?.includes('suspended') || e.message?.includes('expired')) {
           setError('Sua chave de API é inválida ou expirou. Por favor, gere uma nova chave no Google AI Studio e atualize-a na página de Configurações.');
         } else if (e.message?.includes('503 Service Unavailable') || e.message?.includes('The model is overloaded')) {
           setError('Nossos guias cósmicos estão muito ocupados no momento. Por favor, tente novamente mais tarde.');
         } else {
           setError('Falha ao gerar seu horóscopo personalizado. Por favor, tente novamente mais tarde.');
         }
-        console.error(e);
       } finally {
         setLoading(false);
       }
@@ -211,14 +210,13 @@ const ZodiacCompatibilityChecker = ({ apiKey }: { apiKey: string | null }) => {
       const compatibilityResult = await checkZodiacCompatibility({ sign1, sign2, apiKey });
       setResult(compatibilityResult);
     } catch (e: any) {
-      if (e.message?.includes('API key') || e.message?.includes('suspended')) {
+      if (e.message?.includes('API key') || e.message?.includes('suspended') || e.message?.includes('expired')) {
         setError('Sua chave de API é inválida ou expirou. Por favor, atualize-a na página de Configurações.');
       } else if (e.message?.includes('503 Service Unavailable') || e.message?.includes('The model is overloaded')) {
         setError('O serviço de compatibilidade está ocupado. Por favor, tente novamente mais tarde.');
       } else {
         setError('Houve um erro ao verificar a compatibilidade. Tente novamente.');
       }
-      console.error(e);
     } finally {
       setLoading(false);
     }
