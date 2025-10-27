@@ -7,7 +7,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
-import { doc, setDoc } from 'firebase/firestore';
+import { doc } from 'firebase/firestore';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -26,10 +26,9 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { useAuth, useFirestore } from '@/firebase';
+import { useAuth, useFirestore, setDocumentNonBlocking } from '@/firebase';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Loader2, Sparkles } from 'lucide-react';
-import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
 const formSchema = z
   .object({
@@ -86,11 +85,7 @@ export default function SignUpPage() {
 
       router.push('/');
     } catch (e: any) {
-      if (e.code === 'auth/permission-denied') {
-        setError(
-          'Ocorreu um problema de configuração. A chave de API do aplicativo pode estar suspensa. Por favor, contate o suporte.'
-        );
-      } else if (e.code === 'auth/email-already-in-use') {
+       if (e.code === 'auth/email-already-in-use') {
         setError(
           'Este e-mail já está em uso. Por favor, tente fazer login.'
         );

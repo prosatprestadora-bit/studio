@@ -42,11 +42,7 @@ export default function LoginPage() {
       await signInWithEmailAndPassword(auth, values.email, values.password);
       router.push('/');
     } catch (e: any) {
-      if (e.code === 'auth/permission-denied') {
-        setError('Ocorreu um problema de configuração. A chave de API do aplicativo pode estar suspensa. Por favor, contate o suporte.');
-      } else {
-        setError('E-mail ou senha inválidos. Por favor, tente novamente.');
-      }
+      setError('E-mail ou senha inválidos. Por favor, tente novamente.');
       console.error(e);
     } finally {
       setLoading(false);
