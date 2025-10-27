@@ -1,89 +1,82 @@
 'use client';
-    
 import {
-  setDoc,
+  Firestore, // Import types for hinting
+  doc,
   addDoc,
+  setDoc,
   updateDoc,
   deleteDoc,
-  CollectionReference,
-  DocumentReference,
-  SetOptions,
+  collection,
+  serverTimestamp,
+  type DocumentReference,
+  type CollectionReference,
+  type SetOptions,
 } from 'firebase/firestore';
-import { errorEmitter } from '@/firebase/error-emitter';
-import {FirestorePermissionError} from '@/firebase/errors';
 
 /**
- * Initiates a setDoc operation for a document reference.
- * Does NOT await the write operation internally.
+ * Initiates a non-blocking `addDoc` operation.
+ * It sends the write operation to the background and relies on a listener for UI updates.
+ *
+ * @param {CollectionReference} collectionRef - The reference to the Firestore collection.
+ * @param {object} data - The data to be added to the new document.
  */
-export function setDocumentNonBlocking(docRef: DocumentReference, data: any, options: SetOptions) {
-  setDoc(docRef, data, options).catch(error => {
-    errorEmitter.emit(
-      'permission-error',
-      new FirestorePermissionError({
-        path: docRef.path,
-        operation: 'write', // or 'create'/'update' based on options
-        requestResourceData: data,
-      })
-    )
-  })
-  // Execution continues immediately
+export function addDocumentNonBlocking<T extends object>(collectionRef: CollectionReference, data: T): void {
+  // CRITICAL: Call addDoc directly. Do NOT use 'await addDoc(...)'.
+  // This sends the write to the background. UI updates are handled by the real-time listener.
+  addDoc(collectionRef, {
+    ...data,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
 }
 
-
 /**
- * Initiates an addDoc operation for a collection reference.
- * Does NOT await the write operation internally.
- * Returns the Promise for the new doc ref, but typically not awaited by caller.
+ * Initiates a non-blocking `setDoc` operation (create or overwrite).
+ *
+ * @param {DocumentReference} docRef - The reference to the Firestore document.
+ * @param {object} data - The data to be set in the document.
+ * @param {SetOptions} [options] - Optional settings, like { merge: true }.
  */
-export function addDocumentNonBlocking(colRef: CollectionReference, data: any) {
-  const promise = addDoc(colRef, data)
-    .catch(error => {
-      errorEmitter.emit(
-        'permission-error',
-        new FirestorePermissionError({
-          path: colRef.path,
-          operation: 'create',
-          requestResourceData: data,
-        })
-      )
-    });
-  return promise;
+export function setDocumentNonBlocking<T extends object>(
+  docRef: DocumentReference,
+  data: T,
+  options?: SetOptions
+): void {
+  // CRITICAL: Call setDoc directly. Do NOT use 'await setDoc(...)'.
+  const dataWithTimestamp = {
+    ...data,
+    updatedAt: serverTimestamp(),
+  };
+
+  if (options && options.merge) {
+    // For merge, we don't want to overwrite createdAt
+    setDoc(docRef, dataWithTimestamp, { merge: true });
+  } else {
+    // For a full overwrite, include createdAt
+    setDoc(docRef, { ...dataWithTimestamp, createdAt: serverTimestamp() });
+  }
 }
 
-
 /**
- * Initiates an updateDoc operation for a document reference.
- * Does NOT await the write operation internally.
+ * Initiates a non-blocking `updateDoc` operation.
+ *
+ * @param {DocumentReference} docRef - The reference to the Firestore document.
+ * @param {object} data - The fields to update in the document.
  */
-export function updateDocumentNonBlocking(docRef: DocumentReference, data: any) {
-  updateDoc(docRef, data)
-    .catch(error => {
-      errorEmitter.emit(
-        'permission-error',
-        new FirestorePermissionError({
-          path: docRef.path,
-          operation: 'update',
-          requestResourceData: data,
-        })
-      )
-    });
+export function updateDocumentNonBlocking<T extends object>(docRef: DocumentReference, data: T): void {
+  // CRITICAL: Call updateDoc directly. Do NOT use 'await updateDoc(...)'.
+  updateDoc(docRef, {
+    ...data,
+    updatedAt: serverTimestamp(),
+  });
 }
 
-
 /**
- * Initiates a deleteDoc operation for a document reference.
- * Does NOT await the write operation internally.
+ * Initiates a non-blocking `deleteDoc` operation.
+ *
+ * @param {DocumentReference} docRef - The reference to the Firestore document to be deleted.
  */
-export function deleteDocumentNonBlocking(docRef: DocumentReference) {
-  deleteDoc(docRef)
-    .catch(error => {
-      errorEmitter.emit(
-        'permission-error',
-        new FirestorePermissionError({
-          path: docRef.path,
-          operation: 'delete',
-        })
-      )
-    });
+export function deleteDocumentNonBlocking(docRef: DocumentReference): void {
+  // CRITICAL: Call deleteDoc directly. Do NOT use 'await deleteDoc(...)'.
+  deleteDoc(docRef);
 }

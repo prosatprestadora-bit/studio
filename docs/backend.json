@@ -1,202 +1,73 @@
-{
-  "entities": {
-    "UserAccount": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "UserAccount",
-      "type": "object",
-      "description": "Stores user account information for authentication and basic profile details.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the UserAccount entity."
-        },
-        "email": {
-          "type": "string",
-          "description": "User's email address for login and communication.",
-          "format": "email"
-        },
-        "username": {
-          "type": "string",
-          "description": "User's chosen username."
-        },
-        "firstName": {
-          "type": "string",
-          "description": "User's first name."
-        },
-        "lastName": {
-          "type": "string",
-          "description": "User's last name."
-        },
-        "birthDate": {
-          "type": "string",
-          "description": "User's date of birth.",
-          "format": "date-time"
-        },
-        "birthLocation": {
-          "type": "string",
-          "description": "User's birth location."
-        },
-        "role": {
-          "type": "string",
-          "description": "User's role in the application.",
-          "enum": ["admin", "user"]
-        }
-      },
-      "required": [
-        "id",
-        "email",
-        "username",
-        "firstName",
-        "lastName",
-        "birthDate",
-        "birthLocation",
-        "role"
-      ]
-    },
-    "Article": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Article",
-      "type": "object",
-      "description": "Represents an article in the mystical library.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Article entity."
-        },
-        "title": {
-          "type": "string",
-          "description": "Title of the article."
-        },
-        "content": {
-          "type": "string",
-          "description": "Content of the article (e.g., Markdown, HTML)."
-        },
-        "author": {
-          "type": "string",
-          "description": "Author of the article."
-        },
-        "category": {
-          "type": "string",
-          "description": "Category of the article."
-        },
-        "tags": {
-          "type": "array",
-          "description": "Tags associated with the article.",
-          "items": {
-            "type": "string"
-          }
-        },
-        "publicationDate": {
-          "type": "string",
-          "description": "Date the article was published.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "title",
-        "content",
-        "author",
-        "publicationDate"
-      ]
-    },
-    "DailyHoroscope": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "DailyHoroscope",
-      "type": "object",
-      "description": "Stores the personalized daily horoscope for a user.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the DailyHoroscope entity."
-        },
-        "userAccountId": {
-          "type": "string",
-          "description": "Reference to UserAccount. (Relationship: UserAccount 1:N DailyHoroscope)"
-        },
-        "date": {
-          "type": "string",
-          "description": "Date for which the horoscope is generated.",
-          "format": "date-time"
-        },
-        "content": {
-          "type": "string",
-          "description": "The personalized horoscope content."
-        }
-      },
-      "required": [
-        "id",
-        "userAccountId",
-        "date",
-        "content"
-      ]
-    }
-  },
-  "auth": {
-    "providers": [
-      "password",
-      "anonymous"
-    ]
-  },
-  "firestore": {
-    "structure": [
-      {
-        "path": "/users/{userId}/userAccounts/{userAccountId}",
-        "definition": {
-          "entityName": "UserAccount",
-          "schema": {
-            "$ref": "#/backend/entities/UserAccount"
-          },
-          "description": "Stores user account information. Path-based ownership is enforced by the `userId` parameter.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user, matching the Firebase Auth UID."
-            },
-            {
-              "name": "userAccountId",
-              "description": "The unique identifier of the user account."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/dailyHoroscopes/{horoscopeId}",
-        "definition": {
-          "entityName": "DailyHoroscope",
-          "schema": {
-            "$ref": "#/backend/entities/DailyHoroscope"
-          },
-          "description": "Stores personalized daily horoscopes for a user. Path-based ownership is enforced. Includes `userAccountId` field for explicit relationship to the user.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user, matching the Firebase Auth UID."
-            },
-            {
-              "name": "horoscopeId",
-              "description": "The unique identifier of the daily horoscope."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/articles/{articleId}",
-        "definition": {
-          "entityName": "Article",
-          "schema": {
-            "$ref": "#/backend/entities/Article"
-          },
-          "description": "Stores articles for the mystical library.",
-          "params": [
-            {
-              "name": "articleId",
-              "description": "The unique identifier of the article."
-            }
-          ]
-        }
-      }
-    ],
-    "reasoning": "The Firestore structure is designed to ensure a secure and scalable application for AstroSelf, focusing on personalized astrology and mysticism content.  The design emphasizes authorization independence by avoiding `get()` calls in security rules.  It uses path-based ownership for user-specific data and structural segregation to maintain a homogeneous security posture within collections. This structure also supports the required QAPs (rules are not filters) by using segregation and path-based ownership to easily secure list operations.\n\n**Key Design Decisions:**\n\n*   **/users/{userId}/userAccounts/{userAccountId}**: This path stores individual user accounts. The user ID is incorporated directly into the path, providing implicit ownership. Each UserAccount document stores profile information.\n*   **/users/{userId}/dailyHoroscopes/{horoscopeId}**: Daily horoscopes are stored as subcollections of user accounts, ensuring that only the authenticated user can access their own horoscopes. This enforces ownership and simplifies security rules. The `userAccountId` field within the `DailyHoroscope` document explicitly links the horoscope to the user.\n*   **/articles/{articleId}**: Articles for the mystical library are stored in a top-level collection. Access control will depend on the application requirements (e.g., public read, admin write). If specific articles are only viewable to certain users or roles, a `members` map or a separate collection with user-article relations would be implemented.\n\nThis structure prioritizes Authorization Independence by using path-based ownership and explicit relationships. Security rules can be written to validate that `request.auth.uid` matches the `userId` in the path, without needing to `get()` parent documents. This enhances security and allows for atomic operations.\n\nThis design efficiently addresses the need for an initial user registration flow by storing user account details in the `/users/{userId}/userAccounts/{userAccountId}` collection. The security rules will ensure that only authenticated users can access or modify their own account information."
-  }
-}
+'use client';
+
+import type { FC, PropsWithChildren } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { BookOpen, Home, Sparkles, Star, Layers } from 'lucide-react';
+import {
+  SidebarProvider,
+  Sidebar,
+  SidebarHeader,
+  SidebarContent,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarInset,
+  SidebarTrigger,
+} from '@/components/ui/sidebar';
+import { Button } from '@/components/ui/button';
+
+const navItems = [
+  { href: '/', label: 'Painel', icon: Home },
+  { href: '/birth-chart', label: 'Mapa Astral', icon: Star },
+  { href: '/tarot', label: 'Leitura de Tarô', icon: Layers },
+  { href: '/library', label: 'Biblioteca Mística', icon: BookOpen },
+];
+
+export const AppLayout: FC<PropsWithChildren> = ({ children }) => {
+  const pathname = usePathname();
+
+  return (
+    <SidebarProvider>
+      <Sidebar>
+        <SidebarHeader>
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="icon" className="shrink-0" asChild>
+              <Link href="/">
+                <Sparkles className="text-primary" />
+              </Link>
+            </Button>
+            <h1 className="font-headline text-2xl font-bold text-primary">AstroSer</h1>
+          </div>
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarMenu>
+            {navItems.map((item) => (
+              <SidebarMenuItem key={item.href}>
+                <SidebarMenuButton
+                  asChild
+                  isActive={pathname === item.href}
+                  tooltip={{ children: item.label }}
+                >
+                  <Link href={item.href}>
+                    <item.icon />
+                    <span>{item.label}</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </SidebarContent>
+      </Sidebar>
+      <SidebarInset>
+        <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background/80 px-4 backdrop-blur-sm md:hidden">
+            <div className="flex items-center gap-2">
+                <SidebarTrigger />
+                <h1 className="font-headline text-xl font-bold text-primary">AstroSer</h1>
+            </div>
+        </header>
+        <main className="flex-1 p-4 md:p-6">{children}</main>
+      </SidebarInset>
+    </SidebarProvider>
+  );
+};

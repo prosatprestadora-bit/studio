@@ -1,26 +1,26 @@
 'use client';
 
-import React, { useMemo, type ReactNode } from 'react';
-import { FirebaseProvider } from '@/firebase/provider';
-import { initializeFirebase } from '@/firebase';
+import type { FC, PropsWithChildren } from 'react';
+import { initializeFirebase, FirebaseProvider } from '@/firebase';
 
-interface FirebaseClientProviderProps {
-  children: ReactNode;
-}
+// Initialize Firebase and get the SDK instances.
+const { firebaseApp, firestore, auth } = initializeFirebase();
 
-export function FirebaseClientProvider({ children }: FirebaseClientProviderProps) {
-  const firebaseServices = useMemo(() => {
-    // Initialize Firebase on the client side, once per component mount.
-    return initializeFirebase();
-  }, []); // Empty dependency array ensures this runs only once on mount
-
+/**
+ * A client-side component that initializes Firebase and provides it to the app.
+ * This ensures that Firebase is only initialized once on the client.
+ */
+export const FirebaseClientProvider: FC<PropsWithChildren> = ({
+  children,
+}) => {
+  // Pass the initialized instances to the core FirebaseProvider.
   return (
     <FirebaseProvider
-      firebaseApp={firebaseServices.firebaseApp}
-      auth={firebaseServices.auth}
-      firestore={firebaseServices.firestore}
+      firebaseApp={firebaseApp}
+      firestore={firestore}
+      auth={auth}
     >
       {children}
     </FirebaseProvider>
   );
-}
+};
