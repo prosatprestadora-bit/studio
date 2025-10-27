@@ -47,11 +47,6 @@ export default function DashboardPage() {
     }));
 
     async function getHoroscope() {
-      if (!process.env.NEXT_PUBLIC_GEMINI_API_KEY) {
-        setError('A funcionalidade de IA está desativada. Por favor, insira uma chave de API válida do Google AI Studio no arquivo .env para ativá-la.');
-        setLoading(false);
-        return;
-      }
       try {
         setLoading(true);
         setError(null);
@@ -173,11 +168,6 @@ const ZodiacCompatibilityChecker = () => {
   const [result, setResult] = useState<ZodiacCompatibilityOutput | null>(null);
 
   async function handleCheckCompatibility() {
-    if (!process.env.NEXT_PUBLIC_GEMINI_API_KEY) {
-      setError('A funcionalidade de IA está desativada. Por favor, insira uma chave de API válida do Google AI Studio no arquivo .env para ativá-la.');
-      setLoading(false);
-      return;
-    }
     if (!sign1 || !sign2) {
       setError('Por favor, selecione dois signos para comparar.');
       return;

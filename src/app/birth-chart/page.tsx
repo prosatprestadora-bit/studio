@@ -44,11 +44,6 @@ export default function BirthChartPage() {
   });
 
   async function onSubmit(values: BirthChartFormValues) {
-    if (!process.env.NEXT_PUBLIC_GEMINI_API_KEY) {
-      setError('A funcionalidade de IA está desativada. Por favor, insira uma chave de API válida do Google AI Studio no arquivo .env para ativá-la.');
-      setLoading(false);
-      return;
-    }
     try {
       setLoading(true);
       setError(null);
