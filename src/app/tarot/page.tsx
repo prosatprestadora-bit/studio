@@ -43,11 +43,16 @@ export default function TarotPage() {
     setInterpretation(null);
 
     try {
+      if (!process.env.NEXT_PUBLIC_GEMINI_API_KEY) {
+        setError("A funcionalidade de IA está desativada. Por favor, insira uma chave de API válida do Google AI Studio no arquivo .env para ativá-la.");
+        setLoading(false);
+        return;
+      }
       const result = await tarotReading({ cardName: card });
       setInterpretation(result);
     } catch (e: any) {
-      if (e.message?.includes('Permission denied') || e.message?.includes('has been suspended')) {
-        setError('Ocorreu um problema de configuração. A chave de API para o serviço de IA pode estar suspensa. Por favor, entre em contato com o suporte.');
+      if (e.message?.includes('API key expired') || e.message?.includes('has been suspended')) {
+        setError('Ocorreu um problema de configuração. A chave de API para o serviço de IA pode estar expirada ou suspensa. Por favor, gere uma nova chave no Google AI Studio e atualize o arquivo .env.');
       } else {
         setError('Falha ao obter a interpretação da sua carta. Por favor, tente novamente.');
       }

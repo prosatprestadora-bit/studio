@@ -50,6 +50,12 @@ export default function BirthChartPage() {
       setInterpretation(null);
       setFormData(values);
 
+      if (!process.env.NEXT_PUBLIC_GEMINI_API_KEY) {
+        setError("A funcionalidade de IA está desativada. Por favor, insira uma chave de API válida do Google AI Studio no arquivo .env para ativá-la.");
+        setLoading(false);
+        return;
+      }
+
       const birthChartDataForAI = {
         nome: values.name,
         dataNascimento: values.birthDate.toISOString().split('T')[0],
@@ -63,8 +69,8 @@ export default function BirthChartPage() {
 
       setInterpretation(result);
     } catch (e: any) {
-      if (e.message?.includes('Permission denied') || e.message?.includes('has been suspended')) {
-        setError('Ocorreu um problema de configuração. A chave de API para o serviço de IA pode estar suspensa. Por favor, entre em contato com o suporte.');
+      if (e.message?.includes('API key expired') || e.message?.includes('has been suspended')) {
+        setError('Ocorreu um problema de configuração. A chave de API para o serviço de IA pode estar expirada ou suspensa. Por favor, gere uma nova chave no Google AI Studio e atualize o arquivo .env.');
       } else {
         setError('Falha ao gerar a interpretação do seu mapa astral. Por favor, tente novamente.');
       }

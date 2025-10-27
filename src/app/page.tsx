@@ -50,14 +50,21 @@ export default function DashboardPage() {
       try {
         setLoading(true);
         setError(null);
+
+        if (!process.env.NEXT_PUBLIC_GEMINI_API_KEY) {
+          setError("A funcionalidade de IA está desativada. Por favor, insira uma chave de API válida do Google AI Studio no arquivo .env para ativá-la.");
+          setLoading(false);
+          return;
+        }
+
         const result = await personalizedDailyHoroscope({
           birthChartData: mockBirthChartData,
           currentDate: new Date().toISOString().split('T')[0],
         });
         setHoroscope(result);
       } catch (e: any) {
-        if (e.message?.includes('Permission denied') || e.message?.includes('has been suspended')) {
-          setError('Ocorreu um problema de configuração. A chave de API para o serviço de IA pode estar suspensa. Por favor, entre em contato com o suporte.');
+        if (e.message?.includes('API key expired') || e.message?.includes('has been suspended')) {
+          setError('Ocorreu um problema de configuração. A chave de API para o serviço de IA pode estar expirada ou suspensa. Por favor, gere uma nova chave no Google AI Studio e atualize o arquivo .env.');
         } else if (e.message?.includes('503 Service Unavailable') || e.message?.includes('The model is overloaded')) {
           setError('Nossos guias cósmicos estão muito ocupados no momento. Por favor, tente novamente mais tarde.');
         } else {
@@ -178,11 +185,17 @@ const ZodiacCompatibilityChecker = () => {
       setError(null);
       setResult(null);
 
+      if (!process.env.NEXT_PUBLIC_GEMINI_API_KEY) {
+        setError("A funcionalidade de IA está desativada. Por favor, insira uma chave de API válida do Google AI Studio no arquivo .env para ativá-la.");
+        setLoading(false);
+        return;
+      }
+
       const compatibilityResult = await checkZodiacCompatibility({ sign1, sign2 });
       setResult(compatibilityResult);
     } catch (e: any) {
-      if (e.message?.includes('Permission denied') || e.message?.includes('has been suspended')) {
-        setError('Ocorreu um problema de configuração. A chave de API para o serviço de IA pode estar suspensa. Por favor, entre em contato com o suporte.');
+      if (e.message?.includes('API key expired') || e.message?.includes('has been suspended')) {
+        setError('Ocorreu um problema de configuração. A chave de API para o serviço de IA pode estar expirada ou suspensa. Por favor, gere uma nova chave no Google AI Studio e atualize o arquivo .env.');
       } else if (e.message?.includes('503 Service Unavailable') || e.message?.includes('The model is overloaded')) {
         setError('O serviço de compatibilidade está ocupado. Por favor, tente novamente mais tarde.');
       } else {
