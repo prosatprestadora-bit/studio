@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Image from 'next/image';
 import { tarotReading, type TarotReadingOutput } from '@/ai/flows/tarot-reading';
 import { Button } from '@/components/ui/button';
@@ -27,7 +27,15 @@ export default function TarotPage() {
 
   const cardBackImage = useMemo(() => PlaceHolderImages.find(img => img.id === 'tarot-card-back'), []);
 
+  // Fix to avoid hydration errors with Math.random()
+  const [isClient, setIsClient] = useState(false);
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   async function handleDrawCard() {
+    if (!isClient) return;
+    
     const card = getRandomCard();
     setDrawnCard(card);
     setLoading(true);
@@ -82,7 +90,7 @@ export default function TarotPage() {
                         />
                     </div>
                 )}
-              <Button onClick={handleDrawCard} disabled={loading} size="lg" className="mt-4">
+              <Button onClick={handleDrawCard} disabled={loading || !isClient} size="lg" className="mt-4">
                 {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />}
                 Puxar uma Carta
               </Button>
