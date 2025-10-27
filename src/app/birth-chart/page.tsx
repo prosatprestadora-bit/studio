@@ -49,13 +49,7 @@ export default function BirthChartPage() {
       setError(null);
       setInterpretation(null);
       setFormData(values);
-
-      if (!process.env.NEXT_PUBLIC_GEMINI_API_KEY) {
-        setError("A funcionalidade de IA está desativada. Por favor, insira uma chave de API válida do Google AI Studio no arquivo .env para ativá-la.");
-        setLoading(false);
-        return;
-      }
-
+      
       const birthChartDataForAI = {
         nome: values.name,
         dataNascimento: values.birthDate.toISOString().split('T')[0],
