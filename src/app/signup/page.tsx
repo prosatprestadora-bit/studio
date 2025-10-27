@@ -78,6 +78,8 @@ export default function SignUpPage() {
     } catch (e: any) {
       if (e.code === 'auth/email-already-in-use') {
         setError('Este e-mail já está em uso. Por favor, tente outro ou faça login.');
+      } else if (e.code === 'auth/permission-denied') {
+        setError('Ocorreu um problema de configuração. A chave de API do aplicativo pode estar suspensa. Por favor, contate o suporte.');
       } else {
         setError('Ocorreu um erro ao criar sua conta. Por favor, tente novamente.');
       }
