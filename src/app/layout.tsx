@@ -3,7 +3,8 @@ import { Playfair_Display, PT_Sans } from 'next/font/google';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
-import { AppLayout } from '@/components/layout/app-layout';
+import { FirebaseClientProvider } from '@/firebase/client-provider';
+import { AuthGate } from '@/components/auth/auth-gate';
 
 const playfair = Playfair_Display({
   subsets: ['latin'],
@@ -34,9 +35,9 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" className={cn("dark", playfair.variable, ptSans.variable)}>
       <body className="font-body antialiased">
-        <AppLayout>
-          {children}
-        </AppLayout>
+        <FirebaseClientProvider>
+          <AuthGate>{children}</AuthGate>
+        </FirebaseClientProvider>
         <Toaster />
       </body>
     </html>
