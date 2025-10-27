@@ -62,8 +62,12 @@ export default function BirthChartPage() {
       });
 
       setInterpretation(result);
-    } catch (e) {
-      setError('Falha ao gerar a interpretação do seu mapa astral. Por favor, tente novamente.');
+    } catch (e: any) {
+      if (e.message?.includes('Permission denied')) {
+        setError('Ocorreu um problema de configuração. A chave de API para o serviço de IA pode estar suspensa. Por favor, entre em contato com o suporte.');
+      } else {
+        setError('Falha ao gerar a interpretação do seu mapa astral. Por favor, tente novamente.');
+      }
       console.error(e);
     } finally {
       setLoading(false);
