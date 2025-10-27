@@ -1,11 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { detailedChartInterpretations, type DetailedChartInterpretationsOutput } from '@/ai/flows/detailed-chart-interpretations';
-
+import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -33,6 +33,8 @@ export default function BirthChartPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [formData, setFormData] = useState<BirthChartFormValues | null>(null);
+  const [apiKey, setApiKey] = useState<string | null>(null);
+  const [isClient, setIsClient] = useState(false);
 
   const form = useForm<BirthChartFormValues>({
     resolver: zodResolver(formSchema),
@@ -42,8 +44,19 @@ export default function BirthChartPage() {
       birthPlace: '',
     },
   });
+  
+  useEffect(() => {
+    setIsClient(true);
+    const storedApiKey = localStorage.getItem('gemini-api-key');
+    setApiKey(storedApiKey);
+  }, []);
 
   async function onSubmit(values: BirthChartFormValues) {
+    if (!apiKey) {
+      setError('Por favor, configure sua chave de API na página de Configurações para gerar o mapa astral.');
+      return;
+    }
+    
     try {
       setLoading(true);
       setError(null);
@@ -59,12 +72,13 @@ export default function BirthChartPage() {
       
       const result = await detailedChartInterpretations({
         birthChartData: JSON.stringify(birthChartDataForAI, null, 2),
+        apiKey: apiKey,
       });
 
       setInterpretation(result);
     } catch (e: any) {
-      if (e.message?.includes('API key expired') || e.message?.includes('has been suspended')) {
-        setError('Ocorreu um problema de configuração. A chave de API para o serviço de IA pode estar expirada ou suspensa. Por favor, gere uma nova chave no Google AI Studio e atualize o arquivo .env.');
+       if (e.message?.includes('API key') || e.message?.includes('suspended')) {
+        setError('Sua chave de API é inválida ou expirou. Por favor, gere uma nova chave no Google AI Studio e atualize-a na página de Configurações.');
       } else {
         setError('Falha ao gerar a interpretação do seu mapa astral. Por favor, tente novamente.');
       }
@@ -72,6 +86,10 @@ export default function BirthChartPage() {
     } finally {
       setLoading(false);
     }
+  }
+
+  if (!isClient) {
+    return null;
   }
 
   return (
@@ -212,7 +230,14 @@ const InterpretationError = ({ message }: { message: string }) => (
     <Alert variant="destructive" className="mt-8">
         <AlertCircle className="h-4 w-4" />
         <AlertTitle>Erro na Interpretação</AlertTitle>
-        <AlertDescription>{message}</AlertDescription>
+        <AlertDescription>
+          {message}
+          {message.includes("chave de API") && (
+            <Button variant="link" asChild className="p-0 h-auto mt-2">
+                <Link href="/settings">Ir para Configurações</Link>
+            </Button>
+          )}
+        </AlertDescription>
     </Alert>
 )
 
@@ -224,8 +249,8 @@ const InterpretationResult = ({ interpretation, formData }: { interpretation: st
         </CardHeader>
         <CardContent>
             <div className="text-lg leading-relaxed space-y-4">
-              {interpretation.split('\\n\\n').map((paragraph, index) => (
-                <p key={index}>{paragraph.replace(/\\n/g, ' ')}</p>
+              {interpretation.split('\n\n').map((paragraph, index) => (
+                <p key={index}>{paragraph.replace(/\n/g, ' ')}</p>
               ))}
             </div>
         </CardContent>

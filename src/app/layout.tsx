@@ -1,39 +1,34 @@
-import type { Metadata } from 'next';
-import { Playfair_Display, PT_Sans } from 'next/font/google';
 import './globals.css';
-import { Toaster } from '@/components/ui/toaster';
+import { Inter, Lexend_Deca } from 'next/font/google';
 import { cn } from '@/lib/utils';
+import { Toaster } from '@/components/ui/toaster';
 import { AppLayout } from '@/components/layout/app-layout';
 
-const playfair = Playfair_Display({
+const fontBody = Inter({
+  subsets: ['latin'],
+  variable: '--font-body',
+});
+
+const fontHeadline = Lexend_Deca({
   subsets: ['latin'],
   variable: '--font-headline',
-  display: 'swap',
+  weight: ['300', '400', '500', '600', '700'],
 });
 
-const ptSans = PT_Sans({
-  subsets: ['latin'],
-  weight: ['400', '700'],
-  variable: '--font-body',
-  display: 'swap',
-});
 
-export const metadata: Metadata = {
-  title: 'AstroSer',
-  description: 'Um aplicativo de astrologia e misticismo para autodescoberta.',
-  icons: {
-    icon: '/favicon.ico',
-  },
+export const metadata = {
+  title: 'AstroSer - Seu Guia Cósmico',
+  description: 'Explore os mistérios do universo com horóscopos personalizados, leituras de tarô e muito mais.',
 };
 
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   return (
-    <html lang="pt-BR" className={cn("dark", playfair.variable, ptSans.variable)}>
-      <body className="font-body antialiased">
+    <html lang="pt-BR" suppressHydrationWarning>
+      <body className={cn('antialiased', fontBody.variable, fontHeadline.variable)}>
         <AppLayout>{children}</AppLayout>
         <Toaster />
       </body>

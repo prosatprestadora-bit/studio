@@ -9,11 +9,12 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Heart, Loader2, Sparkles, Gift, Copy, AlertCircle } from 'lucide-react';
+import { Heart, Loader2, Sparkles, Gift, Copy, AlertCircle, KeyRound } from 'lucide-react';
 import { zodiacSigns } from '@/lib/data';
 import { ZodiacIcon } from '@/components/icons/zodiac-icons';
 import { useToast } from "@/hooks/use-toast";
 import { Input } from '@/components/ui/input';
+import Link from 'next/link';
 
 // Mock user birth chart data. In a real app, this would be fetched for the logged-in user.
 const mockBirthChartData = JSON.stringify({
@@ -37,8 +38,14 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [currentDate, setCurrentDate] = useState<string | null>(null);
+  const [apiKey, setApiKey] = useState<string | null>(null);
+  const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
+    setIsClient(true);
+    const storedApiKey = localStorage.getItem('gemini-api-key');
+    setApiKey(storedApiKey);
+
     const today = new Date();
     setCurrentDate(today.toLocaleDateString('pt-BR', {
         year: 'numeric',
@@ -47,6 +54,12 @@ export default function DashboardPage() {
     }));
 
     async function getHoroscope() {
+      if (!storedApiKey) {
+        setError('Por favor, configure sua chave de API na página de Configurações para ativar as funcionalidades de IA.');
+        setLoading(false);
+        return;
+      }
+      
       try {
         setLoading(true);
         setError(null);
@@ -54,11 +67,12 @@ export default function DashboardPage() {
         const result = await personalizedDailyHoroscope({
           birthChartData: mockBirthChartData,
           currentDate: new Date().toISOString().split('T')[0],
+          apiKey: storedApiKey,
         });
         setHoroscope(result);
       } catch (e: any) {
-        if (e.message?.includes('API key expired') || e.message?.includes('has been suspended')) {
-          setError('Ocorreu um problema de configuração. A chave de API para o serviço de IA pode estar expirada ou suspensa. Por favor, gere uma nova chave no Google AI Studio e atualize o arquivo .env.');
+         if (e.message?.includes('API key') || e.message?.includes('suspended')) {
+          setError('Sua chave de API é inválida ou expirou. Por favor, gere uma nova chave no Google AI Studio e atualize-a na página de Configurações.');
         } else if (e.message?.includes('503 Service Unavailable') || e.message?.includes('The model is overloaded')) {
           setError('Nossos guias cósmicos estão muito ocupados no momento. Por favor, tente novamente mais tarde.');
         } else {
@@ -71,6 +85,10 @@ export default function DashboardPage() {
     }
     getHoroscope();
   }, []);
+
+  if (!isClient) {
+    return null;
+  }
 
   return (
     <div className="container mx-auto max-w-4xl space-y-8 animate-in fade-in-50 duration-500">
@@ -106,7 +124,7 @@ export default function DashboardPage() {
         </CardContent>
       </Card>
 
-      <ZodiacCompatibilityChecker />
+      <ZodiacCompatibilityChecker apiKey={apiKey} />
 
       <ReferAndEarnCard />
     </div>
@@ -126,7 +144,14 @@ const HoroscopeError = ({ message }: { message: string }) => (
   <Alert variant="destructive">
     <AlertCircle className="h-4 w-4" />
     <AlertTitle>Ah, não!</AlertTitle>
-    <AlertDescription>{message}</AlertDescription>
+    <AlertDescription>
+      {message}
+      {message.includes("chave de API") && (
+         <Button variant="link" asChild className="p-0 h-auto mt-2">
+            <Link href="/settings">Ir para Configurações</Link>
+        </Button>
+      )}
+    </AlertDescription>
   </Alert>
 );
 
@@ -161,7 +186,7 @@ const ZodiacGrid = () => (
   </div>
 );
 
-const ZodiacCompatibilityChecker = () => {
+const ZodiacCompatibilityChecker = ({ apiKey }: { apiKey: string | null }) => {
   const [sign1, setSign1] = useState<string>('');
   const [sign2, setSign2] = useState<string>('');
   const [loading, setLoading] = useState(false);
@@ -169,6 +194,10 @@ const ZodiacCompatibilityChecker = () => {
   const [result, setResult] = useState<ZodiacCompatibilityOutput | null>(null);
 
   async function handleCheckCompatibility() {
+    if (!apiKey) {
+      setError('Por favor, configure sua chave de API na página de Configurações para usar esta funcionalidade.');
+      return;
+    }
     if (!sign1 || !sign2) {
       setError('Por favor, selecione dois signos para comparar.');
       return;
@@ -179,11 +208,11 @@ const ZodiacCompatibilityChecker = () => {
       setError(null);
       setResult(null);
 
-      const compatibilityResult = await checkZodiacCompatibility({ sign1, sign2 });
+      const compatibilityResult = await checkZodiacCompatibility({ sign1, sign2, apiKey });
       setResult(compatibilityResult);
     } catch (e: any) {
-      if (e.message?.includes('API key expired') || e.message?.includes('has been suspended')) {
-        setError('Ocorreu um problema de configuração. A chave de API para o serviço de IA pode estar expirada ou suspensa. Por favor, gere uma nova chave no Google AI Studio e atualize o arquivo .env.');
+      if (e.message?.includes('API key') || e.message?.includes('suspended')) {
+        setError('Sua chave de API é inválida ou expirou. Por favor, atualize-a na página de Configurações.');
       } else if (e.message?.includes('503 Service Unavailable') || e.message?.includes('The model is overloaded')) {
         setError('O serviço de compatibilidade está ocupado. Por favor, tente novamente mais tarde.');
       } else {
@@ -244,7 +273,14 @@ const ZodiacCompatibilityChecker = () => {
             <Alert variant="destructive" className="mt-4">
                 <AlertCircle className="h-4 w-4" />
                 <AlertTitle>Erro</AlertTitle>
-                <AlertDescription>{error}</AlertDescription>
+                <AlertDescription>
+                  {error}
+                  {error.includes("chave de API") && (
+                    <Button variant="link" asChild className="p-0 h-auto mt-2">
+                        <Link href="/settings">Ir para Configurações</Link>
+                    </Button>
+                  )}
+                </AlertDescription>
             </Alert>
         )}
         

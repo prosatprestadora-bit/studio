@@ -9,6 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Wand2, Loader2, Shuffle, AlertCircle } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import Link from 'next/link';
 
 const majorArcana = [
   "O Louco", "O Mago", "A Sacerdotisa", "A Imperatriz", "O Imperador",
@@ -17,24 +18,34 @@ const majorArcana = [
   "O Diabo", "A Torre", "A Estrela", "A Lua", "O Sol", "O Julgamento", "O Mundo"
 ];
 
-const getRandomCard = () => majorArcana[Math.floor(Math.random() * majorArcana.length)];
+const getRandomCard = () => {
+    // This needs to run on the client only after mount to avoid hydration mismatch
+    return majorArcana[Math.floor(Math.random() * majorArcana.length)];
+}
+
 
 export default function TarotPage() {
   const [interpretation, setInterpretation] = useState<TarotReadingOutput | null>(null);
   const [drawnCard, setDrawnCard] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [apiKey, setApiKey] = useState<string | null>(null);
+  const [isClient, setIsClient] = useState(false);
 
   const cardBackImage = useMemo(() => PlaceHolderImages.find(img => img.id === 'tarot-card-back'), []);
 
-  // Fix to avoid hydration errors with Math.random()
-  const [isClient, setIsClient] = useState(false);
   useEffect(() => {
     setIsClient(true);
+    const storedApiKey = localStorage.getItem('gemini-api-key');
+    setApiKey(storedApiKey);
   }, []);
 
   async function handleDrawCard() {
-    if (!isClient) return;
+    if (!apiKey) {
+      setError('Por favor, configure sua chave de API na página de Configurações para ler as cartas de tarô.');
+      setDrawnCard('Erro de Configuração'); // Para mostrar a tela de erro
+      return;
+    }
     
     const card = getRandomCard();
     setDrawnCard(card);
@@ -43,11 +54,11 @@ export default function TarotPage() {
     setInterpretation(null);
 
     try {
-      const result = await tarotReading({ cardName: card });
+      const result = await tarotReading({ cardName: card, apiKey });
       setInterpretation(result);
     } catch (e: any) {
-      if (e.message?.includes('API key expired') || e.message?.includes('has been suspended')) {
-        setError('Ocorreu um problema de configuração. A chave de API para o serviço de IA pode estar expirada ou suspensa. Por favor, gere uma nova chave no Google AI Studio e atualize o arquivo .env.');
+      if (e.message?.includes('API key') || e.message?.includes('suspended')) {
+        setError('Sua chave de API é inválida ou expirou. Por favor, gere uma nova chave no Google AI Studio e atualize-a na página de Configurações.');
       } else {
         setError('Falha ao obter a interpretação da sua carta. Por favor, tente novamente.');
       }
@@ -63,6 +74,10 @@ export default function TarotPage() {
     setError(null);
     setLoading(false);
   }
+  
+  if (!isClient) {
+    return null;
+  }
 
   return (
     <div className="container mx-auto max-w-4xl space-y-8 animate-in fade-in-50 duration-500">
@@ -72,7 +87,7 @@ export default function TarotPage() {
       </header>
 
       <div className="flex justify-center">
-        {!drawnCard && !error ? (
+        {!drawnCard ? (
           <Card className="w-full max-w-sm text-center">
              <CardHeader>
                 <CardTitle>Sua Carta do Dia</CardTitle>
@@ -90,7 +105,7 @@ export default function TarotPage() {
                         />
                     </div>
                 )}
-              <Button onClick={handleDrawCard} disabled={loading || !isClient} size="lg" className="mt-4">
+              <Button onClick={handleDrawCard} disabled={loading} size="lg" className="mt-4">
                 {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />}
                 Puxar uma Carta
               </Button>
@@ -138,7 +153,14 @@ const InterpretationError = ({ message, onReset }: { message: string, onReset: (
     <Alert variant="destructive">
         <AlertCircle className="h-4 w-4" />
         <AlertTitle>Erro na Leitura</AlertTitle>
-        <AlertDescription>{message}</AlertDescription>
+        <AlertDescription>
+          {message}
+           {message.includes("chave de API") && (
+            <Button variant="link" asChild className="p-0 h-auto mt-2">
+                <Link href="/settings">Ir para Configurações</Link>
+            </Button>
+          )}
+        </AlertDescription>
     </Alert>
     <Button onClick={onReset} variant="outline">
       <Shuffle className="mr-2 h-4 w-4"/>

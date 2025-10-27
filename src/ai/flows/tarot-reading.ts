@@ -7,11 +7,12 @@
  * - TarotReadingOutput - The return type for the tarotReading function.
  */
 
-import {ai} from '@/ai/genkit';
+import { configureGenkit } from '@/ai/genkit';
 import {z} from 'genkit';
 
 const TarotReadingInputSchema = z.object({
   cardName: z.string().describe('O nome da carta de Tarô sorteada.'),
+  apiKey: z.string().optional().describe('Chave de API do Google AI'),
 });
 export type TarotReadingInput = z.infer<typeof TarotReadingInputSchema>;
 
@@ -21,28 +22,20 @@ const TarotReadingOutputSchema = z.object({
 export type TarotReadingOutput = z.infer<typeof TarotReadingOutputSchema>;
 
 export async function tarotReading(input: TarotReadingInput): Promise<TarotReadingOutput> {
-  return tarotReadingFlow(input);
+  const { apiKey, ...promptData } = input;
+  const ai = configureGenkit(apiKey);
+
+  const prompt = ai.definePrompt({
+    name: 'tarotReadingPrompt',
+    input: {schema: TarotReadingInputSchema.omit({ apiKey: true })},
+    output: {schema: TarotReadingOutputSchema},
+    prompt: `Você é um tarólogo experiente. Forneça uma interpretação inspiradora e clara para a seguinte carta de Tarô: {{{cardName}}}.
+
+    Explique os principais significados da carta, incluindo os aspectos de luz e sombra. Ofereça um conselho prático baseado na energia da carta para o dia do consulente.
+
+    Responda em português brasileiro.`,
+  });
+
+  const {output} = await prompt(promptData);
+  return output!;
 }
-
-const prompt = ai.definePrompt({
-  name: 'tarotReadingPrompt',
-  input: {schema: TarotReadingInputSchema},
-  output: {schema: TarotReadingOutputSchema},
-  prompt: `Você é um tarólogo experiente. Forneça uma interpretação inspiradora e clara para a seguinte carta de Tarô: {{{cardName}}}.
-
-  Explique os principais significados da carta, incluindo os aspectos de luz e sombra. Ofereça um conselho prático baseado na energia da carta para o dia do consulente.
-
-  Responda em português brasileiro.`,
-});
-
-const tarotReadingFlow = ai.defineFlow(
-  {
-    name: 'tarotReadingFlow',
-    inputSchema: TarotReadingInputSchema,
-    outputSchema: TarotReadingOutputSchema,
-  },
-  async input => {
-    const {output} = await prompt(input);
-    return output!;
-  }
-);
