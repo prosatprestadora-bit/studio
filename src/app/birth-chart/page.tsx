@@ -13,7 +13,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { CalendarIcon, Loader2, Wand2 } from 'lucide-react';
+import { CalendarIcon, Loader2, Wand2, AlertCircle } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
@@ -44,6 +44,11 @@ export default function BirthChartPage() {
   });
 
   async function onSubmit(values: BirthChartFormValues) {
+    if (!process.env.NEXT_PUBLIC_GEMINI_API_KEY) {
+      setError('A funcionalidade de IA está desativada. Por favor, insira uma chave de API válida do Google AI Studio no arquivo .env para ativá-la.');
+      setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
       setError(null);
@@ -210,6 +215,7 @@ const InterpretationSkeleton = () => (
 
 const InterpretationError = ({ message }: { message: string }) => (
     <Alert variant="destructive" className="mt-8">
+        <AlertCircle className="h-4 w-4" />
         <AlertTitle>Erro na Interpretação</AlertTitle>
         <AlertDescription>{message}</AlertDescription>
     </Alert>
@@ -230,3 +236,5 @@ const InterpretationResult = ({ interpretation, formData }: { interpretation: st
         </CardContent>
     </Card>
 )
+
+    

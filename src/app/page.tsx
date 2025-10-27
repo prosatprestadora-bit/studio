@@ -9,7 +9,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Heart, Loader2, Sparkles, Gift, Copy } from 'lucide-react';
+import { Heart, Loader2, Sparkles, Gift, Copy, AlertCircle } from 'lucide-react';
 import { zodiacSigns } from '@/lib/data';
 import { ZodiacIcon } from '@/components/icons/zodiac-icons';
 import { useToast } from "@/hooks/use-toast";
@@ -47,6 +47,11 @@ export default function DashboardPage() {
     }));
 
     async function getHoroscope() {
+      if (!process.env.NEXT_PUBLIC_GEMINI_API_KEY) {
+        setError('A funcionalidade de IA está desativada. Por favor, insira uma chave de API válida do Google AI Studio no arquivo .env para ativá-la.');
+        setLoading(false);
+        return;
+      }
       try {
         setLoading(true);
         setError(null);
@@ -123,6 +128,7 @@ const HoroscopeSkeleton = () => (
 
 const HoroscopeError = ({ message }: { message: string }) => (
   <Alert variant="destructive">
+    <AlertCircle className="h-4 w-4" />
     <AlertTitle>Ah, não!</AlertTitle>
     <AlertDescription>{message}</AlertDescription>
   </Alert>
@@ -167,6 +173,10 @@ const ZodiacCompatibilityChecker = () => {
   const [result, setResult] = useState<ZodiacCompatibilityOutput | null>(null);
 
   async function handleCheckCompatibility() {
+    if (!process.env.NEXT_PUBLIC_GEMINI_API_KEY) {
+      setError('A funcionalidade de IA está desativada. Por favor, insira uma chave de API válida do Google AI Studio no arquivo .env para ativá-la.');
+      return;
+    }
     if (!sign1 || !sign2) {
       setError('Por favor, selecione dois signos para comparar.');
       return;
@@ -240,6 +250,7 @@ const ZodiacCompatibilityChecker = () => {
 
         {error && (
             <Alert variant="destructive" className="mt-4">
+                <AlertCircle className="h-4 w-4" />
                 <AlertTitle>Erro</AlertTitle>
                 <AlertDescription>{error}</AlertDescription>
             </Alert>
@@ -294,3 +305,5 @@ const ReferAndEarnCard = () => {
     </Card>
   );
 };
+
+    

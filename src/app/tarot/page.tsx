@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Wand2, Loader2, Shuffle } from 'lucide-react';
+import { Wand2, Loader2, Shuffle, AlertCircle } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const majorArcana = [
@@ -35,6 +35,12 @@ export default function TarotPage() {
 
   async function handleDrawCard() {
     if (!isClient) return;
+
+    if (!process.env.NEXT_PUBLIC_GEMINI_API_KEY) {
+      setError('A funcionalidade de IA está desativada. Por favor, insira uma chave de API válida do Google AI Studio no arquivo .env para ativá-la.');
+      setLoading(false);
+      return;
+    }
     
     const card = getRandomCard();
     setDrawnCard(card);
@@ -72,7 +78,7 @@ export default function TarotPage() {
       </header>
 
       <div className="flex justify-center">
-        {!drawnCard ? (
+        {!drawnCard && !error ? (
           <Card className="w-full max-w-sm text-center">
              <CardHeader>
                 <CardTitle>Sua Carta do Dia</CardTitle>
@@ -136,6 +142,7 @@ const InterpretationSkeleton = ({ cardName }: { cardName: string }) => (
 const InterpretationError = ({ message, onReset }: { message: string, onReset: () => void }) => (
   <div className="w-full text-center space-y-4">
     <Alert variant="destructive">
+        <AlertCircle className="h-4 w-4" />
         <AlertTitle>Erro na Leitura</AlertTitle>
         <AlertDescription>{message}</AlertDescription>
     </Alert>
@@ -182,3 +189,5 @@ const InterpretationResult = ({ interpretation, cardName, onReset }: { interpret
     </Card>
   )
 }
+
+    
