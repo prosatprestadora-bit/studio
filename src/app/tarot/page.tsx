@@ -38,7 +38,7 @@ export default function TarotPage() {
       const result = await tarotReading({ cardName: card });
       setInterpretation(result);
     } catch (e: any) {
-      if (e.message?.includes('Permission denied')) {
+      if (e.message?.includes('Permission denied') || e.message?.includes('has been suspended')) {
         setError('Ocorreu um problema de configuração. A chave de API para o serviço de IA pode estar suspensa. Por favor, entre em contato com o suporte.');
       } else {
         setError('Falha ao obter a interpretação da sua carta. Por favor, tente novamente.');

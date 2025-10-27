@@ -56,7 +56,7 @@ export default function DashboardPage() {
         });
         setHoroscope(result);
       } catch (e: any) {
-        if (e.message?.includes('Permission denied')) {
+        if (e.message?.includes('Permission denied') || e.message?.includes('has been suspended')) {
           setError('Ocorreu um problema de configuração. A chave de API para o serviço de IA pode estar suspensa. Por favor, entre em contato com o suporte.');
         } else if (e.message?.includes('503 Service Unavailable') || e.message?.includes('The model is overloaded')) {
           setError('Nossos guias cósmicos estão muito ocupados no momento. Por favor, tente novamente mais tarde.');
@@ -180,7 +180,7 @@ const ZodiacCompatibilityChecker = () => {
       const compatibilityResult = await checkZodiacCompatibility({ sign1, sign2 });
       setResult(compatibilityResult);
     } catch (e: any) {
-      if (e.message?.includes('Permission denied')) {
+      if (e.message?.includes('Permission denied') || e.message?.includes('has been suspended')) {
         setError('Ocorreu um problema de configuração. A chave de API para o serviço de IA pode estar suspensa. Por favor, entre em contato com o suporte.');
       } else if (e.message?.includes('503 Service Unavailable') || e.message?.includes('The model is overloaded')) {
         setError('O serviço de compatibilidade está ocupado. Por favor, tente novamente mais tarde.');
