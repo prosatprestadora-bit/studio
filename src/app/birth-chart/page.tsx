@@ -236,5 +236,3 @@ const InterpretationResult = ({ interpretation, formData }: { interpretation: st
         </CardContent>
     </Card>
 )
-
-    

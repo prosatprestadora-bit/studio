@@ -189,5 +189,3 @@ const InterpretationResult = ({ interpretation, cardName, onReset }: { interpret
     </Card>
   )
 }
-
-    
