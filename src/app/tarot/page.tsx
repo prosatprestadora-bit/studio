@@ -29,7 +29,7 @@ export default function TarotPage() {
   const [drawnCard, setDrawnCard] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [apiKey, setApiKey] = useState<string | null>(null);
+  const [isApiKeyConfigured, setIsApiKeyConfigured] = useState<boolean | null>(null);
   const [isClient, setIsClient] = useState(false);
 
   const cardBackImage = useMemo(() => PlaceHolderImages.find(img => img.id === 'tarot-card-back'), []);
@@ -37,11 +37,11 @@ export default function TarotPage() {
   useEffect(() => {
     setIsClient(true);
     const storedApiKey = localStorage.getItem('gemini-api-key');
-    setApiKey(storedApiKey);
+    setIsApiKeyConfigured(!!storedApiKey);
   }, []);
 
   async function handleDrawCard() {
-    if (!apiKey) {
+    if (!isApiKeyConfigured) {
       setError('Por favor, configure sua chave de API na página de Configurações para ler as cartas de tarô.');
       setDrawnCard('Erro de Configuração'); // Para mostrar a tela de erro
       return;
@@ -54,10 +54,11 @@ export default function TarotPage() {
     setInterpretation(null);
 
     try {
-      const result = await tarotReading({ cardName: card, apiKey });
+      const result = await tarotReading({ cardName: card });
       setInterpretation(result);
     } catch (e: any) {
-      if (e.message?.includes('API key') || e.message?.includes('suspended') || e.message?.includes('expired')) {
+      const errorMessage = e.message || '';
+      if (errorMessage.includes('API key') || errorMessage.includes('suspended') || errorMessage.includes('expired')) {
         setError('Sua chave de API é inválida ou expirou. Por favor, gere uma nova chave no Google AI Studio e atualize-a na página de Configurações.');
       } else {
         setError('Falha ao obter a interpretação da sua carta. Por favor, tente novamente.');
@@ -75,7 +76,26 @@ export default function TarotPage() {
   }
   
   if (!isClient) {
-    return null;
+     return (
+        <div className="container mx-auto max-w-4xl space-y-8">
+            <header className="space-y-2">
+                <Skeleton className="h-12 w-2/3" />
+                <Skeleton className="h-6 w-1/3" />
+            </header>
+            <div className="flex justify-center">
+                <Card className="w-full max-w-sm text-center">
+                    <CardHeader>
+                        <Skeleton className="h-8 w-3/4 mx-auto" />
+                        <Skeleton className="h-4 w-1/2 mx-auto" />
+                    </CardHeader>
+                    <CardContent className="flex flex-col items-center gap-4">
+                        <Skeleton className="w-[200px] h-[340px] rounded-lg" />
+                        <Skeleton className="h-12 w-40" />
+                    </CardContent>
+                </Card>
+            </div>
+        </div>
+    );
   }
 
   return (
@@ -108,6 +128,18 @@ export default function TarotPage() {
                 {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />}
                 Puxar uma Carta
               </Button>
+               {isApiKeyConfigured === false && (
+                    <Alert className="mt-4 text-left">
+                        <AlertCircle className="h-4 w-4" />
+                        <AlertTitle>Funcionalidade Desativada</AlertTitle>
+                        <AlertDescription>
+                        Configure uma chave de API para usar a leitura de tarô.
+                        <Button variant="link" asChild className="p-0 h-auto mt-1 block">
+                            <Link href="/settings">Ir para Configurações</Link>
+                        </Button>
+                        </AlertDescription>
+                    </Alert>
+                )}
             </CardContent>
           </Card>
         ) : (
@@ -189,7 +221,7 @@ const InterpretationResult = ({ interpretation, cardName, onReset }: { interpret
                     />
                 </div>
             )}
-            <div className="text-lg leading-relaxed space-y-4 flex-grow">
+            <div className="prose prose-invert max-w-none text-lg leading-relaxed space-y-4">
               {interpretation.split('\n\n').map((paragraph, index) => (
                 <p key={index}>{paragraph.replace(/\n/g, ' ')}</p>
               ))}

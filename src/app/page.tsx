@@ -9,7 +9,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Heart, Loader2, Sparkles, Gift, Copy, AlertCircle, KeyRound } from 'lucide-react';
+import { Heart, Loader2, Sparkles, Gift, Copy, AlertCircle } from 'lucide-react';
 import { zodiacSigns } from '@/lib/data';
 import { ZodiacIcon } from '@/components/icons/zodiac-icons';
 import { useToast } from "@/hooks/use-toast";
@@ -38,13 +38,13 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [currentDate, setCurrentDate] = useState<string | null>(null);
-  const [apiKey, setApiKey] = useState<string | null>(null);
+  const [isApiKeyConfigured, setIsApiKeyConfigured] = useState<boolean | null>(null);
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
     setIsClient(true);
     const storedApiKey = localStorage.getItem('gemini-api-key');
-    setApiKey(storedApiKey);
+    setIsApiKeyConfigured(!!storedApiKey);
 
     const today = new Date();
     setCurrentDate(today.toLocaleDateString('pt-BR', {
@@ -53,13 +53,12 @@ export default function DashboardPage() {
         day: 'numeric',
     }));
 
-    async function getHoroscope() {
-      if (!storedApiKey) {
-        setError('Por favor, configure sua chave de API na página de Configurações para ativar as funcionalidades de IA.');
+    if (!storedApiKey) {
         setLoading(false);
         return;
-      }
+    }
       
+    async function getHoroscope() {
       try {
         setLoading(true);
         setError(null);
@@ -67,13 +66,13 @@ export default function DashboardPage() {
         const result = await personalizedDailyHoroscope({
           birthChartData: mockBirthChartData,
           currentDate: new Date().toISOString().split('T')[0],
-          apiKey: storedApiKey,
         });
         setHoroscope(result);
       } catch (e: any) {
-         if (e.message?.includes('API key') || e.message?.includes('suspended') || e.message?.includes('expired')) {
+        const errorMessage = e.message || '';
+        if (errorMessage.includes('API key') || errorMessage.includes('suspended') || errorMessage.includes('expired')) {
           setError('Sua chave de API é inválida ou expirou. Por favor, gere uma nova chave no Google AI Studio e atualize-a na página de Configurações.');
-        } else if (e.message?.includes('503 Service Unavailable') || e.message?.includes('The model is overloaded')) {
+        } else if (errorMessage.includes('503 Service Unavailable') || errorMessage.includes('The model is overloaded')) {
           setError('Nossos guias cósmicos estão muito ocupados no momento. Por favor, tente novamente mais tarde.');
         } else {
           setError('Falha ao gerar seu horóscopo personalizado. Por favor, tente novamente mais tarde.');
@@ -86,7 +85,23 @@ export default function DashboardPage() {
   }, []);
 
   if (!isClient) {
-    return null;
+    return (
+        <div className="container mx-auto max-w-4xl space-y-8">
+            <header className="space-y-2">
+                <Skeleton className="h-12 w-2/3" />
+                <Skeleton className="h-6 w-1/3" />
+            </header>
+            <Card className="bg-card/50 border-primary/20 shadow-lg shadow-primary/10">
+                <CardHeader>
+                    <Skeleton className="h-8 w-1/2" />
+                    <Skeleton className="h-4 w-3/4" />
+                </CardHeader>
+                <CardContent>
+                    <HoroscopeSkeleton />
+                </CardContent>
+            </Card>
+        </div>
+    );
   }
 
   return (
@@ -106,7 +121,8 @@ export default function DashboardPage() {
         </CardHeader>
         <CardContent>
           {loading && <HoroscopeSkeleton />}
-          {error && <HoroscopeError message={error} />}
+          {!loading && error && <HoroscopeError message={error} />}
+          {!loading && isApiKeyConfigured === false && <ApiKeyNotConfigured />}
           {horoscope && (
             <p className="text-lg leading-relaxed">{horoscope.horoscope}</p>
           )}
@@ -123,7 +139,7 @@ export default function DashboardPage() {
         </CardContent>
       </Card>
 
-      <ZodiacCompatibilityChecker apiKey={apiKey} />
+      <ZodiacCompatibilityChecker isApiKeyConfigured={isApiKeyConfigured} />
 
       <ReferAndEarnCard />
     </div>
@@ -152,6 +168,19 @@ const HoroscopeError = ({ message }: { message: string }) => (
       )}
     </AlertDescription>
   </Alert>
+);
+
+const ApiKeyNotConfigured = () => (
+    <Alert>
+        <AlertCircle className="h-4 w-4" />
+        <AlertTitle>Funcionalidade de IA Desativada</AlertTitle>
+        <AlertDescription>
+            <p>Para receber seu horóscopo personalizado, configure uma chave de API do Google AI.</p>
+            <Button variant="link" asChild className="p-0 h-auto mt-2">
+                <Link href="/settings">Ir para a página de Configurações</Link>
+            </Button>
+        </AlertDescription>
+    </Alert>
 );
 
 const ZodiacGrid = () => (
@@ -185,7 +214,7 @@ const ZodiacGrid = () => (
   </div>
 );
 
-const ZodiacCompatibilityChecker = ({ apiKey }: { apiKey: string | null }) => {
+const ZodiacCompatibilityChecker = ({ isApiKeyConfigured }: { isApiKeyConfigured: boolean | null }) => {
   const [sign1, setSign1] = useState<string>('');
   const [sign2, setSign2] = useState<string>('');
   const [loading, setLoading] = useState(false);
@@ -193,7 +222,7 @@ const ZodiacCompatibilityChecker = ({ apiKey }: { apiKey: string | null }) => {
   const [result, setResult] = useState<ZodiacCompatibilityOutput | null>(null);
 
   async function handleCheckCompatibility() {
-    if (!apiKey) {
+    if (!isApiKeyConfigured) {
       setError('Por favor, configure sua chave de API na página de Configurações para usar esta funcionalidade.');
       return;
     }
@@ -207,12 +236,13 @@ const ZodiacCompatibilityChecker = ({ apiKey }: { apiKey: string | null }) => {
       setError(null);
       setResult(null);
 
-      const compatibilityResult = await checkZodiacCompatibility({ sign1, sign2, apiKey });
+      const compatibilityResult = await checkZodiacCompatibility({ sign1, sign2 });
       setResult(compatibilityResult);
     } catch (e: any) {
-      if (e.message?.includes('API key') || e.message?.includes('suspended') || e.message?.includes('expired')) {
+      const errorMessage = e.message || '';
+      if (errorMessage.includes('API key') || errorMessage.includes('suspended') || errorMessage.includes('expired')) {
         setError('Sua chave de API é inválida ou expirou. Por favor, atualize-a na página de Configurações.');
-      } else if (e.message?.includes('503 Service Unavailable') || e.message?.includes('The model is overloaded')) {
+      } else if (errorMessage.includes('503 Service Unavailable') || errorMessage.includes('The model is overloaded')) {
         setError('O serviço de compatibilidade está ocupado. Por favor, tente novamente mais tarde.');
       } else {
         setError('Houve um erro ao verificar a compatibilidade. Tente novamente.');
@@ -266,6 +296,19 @@ const ZodiacCompatibilityChecker = ({ apiKey }: { apiKey: string | null }) => {
             <Skeleton className="h-4 w-full" />
           </div>
         )}
+        
+        {isApiKeyConfigured === false && !error && (
+            <Alert className="mt-4">
+                <AlertCircle className="h-4 w-4" />
+                <AlertTitle>Funcionalidade Desativada</AlertTitle>
+                <AlertDescription>
+                  <p>Configure uma chave de API para usar a verificação de compatibilidade.</p>
+                   <Button variant="link" asChild className="p-0 h-auto mt-1">
+                        <Link href="/settings">Ir para Configurações</Link>
+                    </Button>
+                </AlertDescription>
+            </Alert>
+        )}
 
         {error && (
             <Alert variant="destructive" className="mt-4">
@@ -285,7 +328,7 @@ const ZodiacCompatibilityChecker = ({ apiKey }: { apiKey: string | null }) => {
         {result && (
           <div className="pt-4 space-y-4 text-lg leading-relaxed animate-in fade-in-50 duration-500">
              {result.compatibility.split('\n\n').map((paragraph, index) => (
-                <p key={index}>{paragraph.replace(/\n/g, ' ')}</p>
+                <p key={index}>{paragraph.replace(/\n/g, ' ')}</p>              
               ))}
           </div>
         )}

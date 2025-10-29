@@ -7,13 +7,12 @@
  * - PersonalizedDailyHoroscopeOutput - The return type for the personalizedDailyHoroscope function.
  */
 
-import { configureGenkit } from '@/ai/genkit';
+import { ai } from '@/ai/genkit';
 import {z} from 'genkit';
 
 const PersonalizedDailyHoroscopeInputSchema = z.object({
   birthChartData: z.string().describe('Os dados do mapa astral do usuário.'),
   currentDate: z.string().describe('A data atual.'),
-  apiKey: z.string().optional().describe('Chave de API do Google AI'),
 });
 export type PersonalizedDailyHoroscopeInput = z.infer<typeof PersonalizedDailyHoroscopeInputSchema>;
 
@@ -22,15 +21,9 @@ const PersonalizedDailyHoroscopeOutputSchema = z.object({
 });
 export type PersonalizedDailyHoroscopeOutput = z.infer<typeof PersonalizedDailyHoroscopeOutputSchema>;
 
-export async function personalizedDailyHoroscope(
-  input: PersonalizedDailyHoroscopeInput
-): Promise<PersonalizedDailyHoroscopeOutput> {
-  const { apiKey, ...promptData } = input;
-  const ai = configureGenkit(apiKey);
-
-  const prompt = ai.definePrompt({
+const prompt = ai.definePrompt({
     name: 'personalizedDailyHoroscopePrompt',
-    input: {schema: PersonalizedDailyHoroscopeInputSchema.omit({ apiKey: true })},
+    input: {schema: PersonalizedDailyHoroscopeInputSchema},
     output: {schema: PersonalizedDailyHoroscopeOutputSchema},
     prompt: `Você é um astrólogo especialista que fornece horóscopos diários personalizados com base nos dados do mapa astral do usuário e na data atual.
 
@@ -43,6 +36,9 @@ export async function personalizedDailyHoroscope(
     `,
   });
 
-  const {output} = await prompt(promptData);
+export async function personalizedDailyHoroscope(
+  input: PersonalizedDailyHoroscopeInput
+): Promise<PersonalizedDailyHoroscopeOutput> {
+  const {output} = await prompt(input);
   return output!;
 }

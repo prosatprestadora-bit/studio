@@ -33,7 +33,7 @@ export default function BirthChartPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [formData, setFormData] = useState<BirthChartFormValues | null>(null);
-  const [apiKey, setApiKey] = useState<string | null>(null);
+  const [isApiKeyConfigured, setIsApiKeyConfigured] = useState<boolean | null>(null);
   const [isClient, setIsClient] = useState(false);
 
   const form = useForm<BirthChartFormValues>({
@@ -48,11 +48,11 @@ export default function BirthChartPage() {
   useEffect(() => {
     setIsClient(true);
     const storedApiKey = localStorage.getItem('gemini-api-key');
-    setApiKey(storedApiKey);
+    setIsApiKeyConfigured(!!storedApiKey);
   }, []);
 
   async function onSubmit(values: BirthChartFormValues) {
-    if (!apiKey) {
+    if (!isApiKeyConfigured) {
       setError('Por favor, configure sua chave de API na página de Configurações para gerar o mapa astral.');
       return;
     }
@@ -72,12 +72,12 @@ export default function BirthChartPage() {
       
       const result = await detailedChartInterpretations({
         birthChartData: JSON.stringify(birthChartDataForAI, null, 2),
-        apiKey: apiKey,
       });
 
       setInterpretation(result);
     } catch (e: any) {
-       if (e.message?.includes('API key') || e.message?.includes('suspended') || e.message?.includes('expired')) {
+      const errorMessage = e.message || '';
+      if (errorMessage.includes('API key') || errorMessage.includes('suspended') || errorMessage.includes('expired')) {
         setError('Sua chave de API é inválida ou expirou. Por favor, gere uma nova chave no Google AI Studio e atualize-a na página de Configurações.');
       } else {
         setError('Falha ao gerar a interpretação do seu mapa astral. Por favor, tente novamente.');
@@ -88,7 +88,31 @@ export default function BirthChartPage() {
   }
 
   if (!isClient) {
-    return null;
+    return (
+        <div className="container mx-auto max-w-4xl space-y-8">
+            <header className="space-y-2">
+                <Skeleton className="h-12 w-2/3" />
+                <Skeleton className="h-6 w-1/3" />
+            </header>
+            <Card>
+                <CardHeader>
+                    <Skeleton className="h-8 w-1/2" />
+                    <Skeleton className="h-4 w-3/4" />
+                </CardHeader>
+                <CardContent>
+                    <div className="space-y-6">
+                        <Skeleton className="h-10 w-full" />
+                        <Skeleton className="h-10 w-full" />
+                        <Skeleton className="h-10 w-full" />
+                    </div>
+                </CardContent>
+            </Card>
+        </div>
+    );
+  }
+  
+  if (isApiKeyConfigured === false) {
+    return <ApiKeyNotConfigured />;
   }
 
   return (
@@ -240,6 +264,21 @@ const InterpretationError = ({ message }: { message: string }) => (
     </Alert>
 )
 
+const ApiKeyNotConfigured = () => (
+    <div className="container mx-auto max-w-4xl space-y-8 text-center">
+        <Alert>
+            <AlertCircle className="h-4 w-4" />
+            <AlertTitle>Funcionalidade de IA Desativada</AlertTitle>
+            <AlertDescription>
+                <p>Para calcular seu mapa astral, você precisa configurar uma chave de API do Google AI.</p>
+                <Button variant="link" asChild className="p-0 h-auto mt-2">
+                    <Link href="/settings">Ir para a página de Configurações</Link>
+                </Button>
+            </AlertDescription>
+        </Alert>
+    </div>
+);
+
 const InterpretationResult = ({ interpretation, formData }: { interpretation: string; formData: BirthChartFormValues }) => (
     <Card className="mt-8 animate-in fade-in-50 duration-500">
         <CardHeader>
@@ -247,7 +286,7 @@ const InterpretationResult = ({ interpretation, formData }: { interpretation: st
             <CardDescription>{format(formData.birthDate, 'PPP', { locale: ptBR })} às {formData.birthTime}, em {formData.birthPlace}</CardDescription>
         </CardHeader>
         <CardContent>
-            <div className="text-lg leading-relaxed space-y-4">
+            <div className="prose prose-invert max-w-none text-lg leading-relaxed space-y-4">
               {interpretation.split('\n\n').map((paragraph, index) => (
                 <p key={index}>{paragraph.replace(/\n/g, ' ')}</p>
               ))}

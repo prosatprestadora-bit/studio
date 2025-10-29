@@ -7,12 +7,11 @@
  * - DetailedChartInterpretationsOutput - The return type for the detailedChartInterpretations function.
  */
 
-import { configureGenkit } from '@/ai/genkit';
+import { ai } from '@/ai/genkit';
 import {z} from 'genkit';
 
 const DetailedChartInterpretationsInputSchema = z.object({
   birthChartData: z.string().describe('Os dados do mapa astral do usuário em formato JSON, incluindo posicionamentos planetários e aspectos.'),
-  apiKey: z.string().optional().describe('Chave de API do Google AI'),
 });
 export type DetailedChartInterpretationsInput = z.infer<typeof DetailedChartInterpretationsInputSchema>;
 
@@ -21,13 +20,9 @@ const DetailedChartInterpretationsOutputSchema = z.object({
 });
 export type DetailedChartInterpretationsOutput = z.infer<typeof DetailedChartInterpretationsOutputSchema>;
 
-export async function detailedChartInterpretations(input: DetailedChartInterpretationsInput): Promise<DetailedChartInterpretationsOutput> {
-  const { apiKey, ...promptData } = input;
-  const ai = configureGenkit(apiKey);
-  
-  const prompt = ai.definePrompt({
+const prompt = ai.definePrompt({
     name: 'detailedChartInterpretationsPrompt',
-    input: {schema: DetailedChartInterpretationsInputSchema.omit({ apiKey: true })},
+    input: {schema: DetailedChartInterpretationsInputSchema},
     output: {schema: DetailedChartInterpretationsOutputSchema},
     prompt: `Você é um astrólogo especialista que fornece interpretações detalhadas de mapas astrais.
 
@@ -39,6 +34,7 @@ export async function detailedChartInterpretations(input: DetailedChartInterpret
     Responda em português brasileiro.`,
   });
 
-  const {output} = await prompt(promptData);
+export async function detailedChartInterpretations(input: DetailedChartInterpretationsInput): Promise<DetailedChartInterpretationsOutput> {
+  const {output} = await prompt(input);
   return output!;
 }

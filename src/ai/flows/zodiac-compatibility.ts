@@ -7,13 +7,12 @@
  * - ZodiacCompatibilityOutput - The return type for the checkZodiacCompatibility function.
  */
 
-import { configureGenkit } from '@/ai/genkit';
+import { ai } from '@/ai/genkit';
 import {z} from 'genkit';
 
 const ZodiacCompatibilityInputSchema = z.object({
   sign1: z.string().describe('O primeiro signo do zodíaco.'),
   sign2: z.string().describe('O segundo signo do zodíaco.'),
-  apiKey: z.string().optional().describe('Chave de API do Google AI'),
 });
 export type ZodiacCompatibilityInput = z.infer<typeof ZodiacCompatibilityInputSchema>;
 
@@ -22,13 +21,9 @@ const ZodiacCompatibilityOutputSchema = z.object({
 });
 export type ZodiacCompatibilityOutput = z.infer<typeof ZodiacCompatibilityOutputSchema>;
 
-export async function checkZodiacCompatibility(input: ZodiacCompatibilityInput): Promise<ZodiacCompatibilityOutput> {
-  const { apiKey, ...promptData } = input;
-  const ai = configureGenkit(apiKey);
-
-  const prompt = ai.definePrompt({
+const prompt = ai.definePrompt({
     name: 'zodiacCompatibilityPrompt',
-    input: {schema: ZodiacCompatibilityInputSchema.omit({ apiKey: true })},
+    input: {schema: ZodiacCompatibilityInputSchema},
     output: {schema: ZodiacCompatibilityOutputSchema},
     prompt: `Você é um astrólogo especialista em sinastria amorosa e compatibilidade de signos.
 
@@ -44,6 +39,7 @@ export async function checkZodiacCompatibility(input: ZodiacCompatibilityInput):
     Responda em português brasileiro.`,
   });
 
-  const {output} = await prompt(promptData);
+export async function checkZodiacCompatibility(input: ZodiacCompatibilityInput): Promise<ZodiacCompatibilityOutput> {
+  const {output} = await prompt(input);
   return output!;
 }
