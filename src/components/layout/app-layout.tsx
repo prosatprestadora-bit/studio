@@ -3,7 +3,7 @@
 import type { FC, PropsWithChildren } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookOpen, Home, Sparkles, Star, Layers, Settings } from 'lucide-react';
+import { BookOpen, Home, Sparkles, Star, Layers } from 'lucide-react';
 import {
   SidebarProvider,
   Sidebar,
@@ -14,7 +14,6 @@ import {
   SidebarMenuButton,
   SidebarInset,
   SidebarTrigger,
-  SidebarFooter,
 } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 
@@ -59,22 +58,6 @@ export const AppLayout: FC<PropsWithChildren> = ({ children }) => {
             ))}
           </SidebarMenu>
         </SidebarContent>
-         <SidebarFooter>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                isActive={pathname === '/settings'}
-                tooltip={{ children: 'Configurações' }}
-              >
-                <Link href="/settings">
-                  <Settings />
-                  <span>Configurações</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarFooter>
       </Sidebar>
       <SidebarInset>
         <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background/80 px-4 backdrop-blur-sm md:hidden">

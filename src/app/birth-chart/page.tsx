@@ -1,23 +1,20 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { detailedChartInterpretations, type DetailedChartInterpretationsOutput } from '@/ai/flows/detailed-chart-interpretations';
-import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { CalendarIcon, Loader2, Wand2, AlertCircle } from 'lucide-react';
+import { CalendarIcon, Wand2 } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { getStaticInterpretation } from '@/lib/static-interpretations';
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'O nome deve ter pelo menos 2 caracteres.' }),
@@ -29,12 +26,8 @@ const formSchema = z.object({
 type BirthChartFormValues = z.infer<typeof formSchema>;
 
 export default function BirthChartPage() {
-  const [interpretation, setInterpretation] = useState<DetailedChartInterpretationsOutput | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [interpretation, setInterpretation] = useState<string | null>(null);
   const [formData, setFormData] = useState<BirthChartFormValues | null>(null);
-  const [isApiKeyConfigured, setIsApiKeyConfigured] = useState<boolean | null>(null);
-  const [isClient, setIsClient] = useState(false);
 
   const form = useForm<BirthChartFormValues>({
     resolver: zodResolver(formSchema),
@@ -44,75 +37,11 @@ export default function BirthChartPage() {
       birthPlace: '',
     },
   });
-  
-  useEffect(() => {
-    setIsClient(true);
-    const storedApiKey = localStorage.getItem('gemini-api-key');
-    setIsApiKeyConfigured(!!storedApiKey);
-  }, []);
 
-  async function onSubmit(values: BirthChartFormValues) {
-    if (!isApiKeyConfigured) {
-      setError('Por favor, configure sua chave de API na página de Configurações para gerar o mapa astral.');
-      return;
-    }
-    
-    try {
-      setLoading(true);
-      setError(null);
-      setInterpretation(null);
-      setFormData(values);
-      
-      const birthChartDataForAI = {
-        nome: values.name,
-        dataNascimento: values.birthDate.toISOString().split('T')[0],
-        horaNascimento: values.birthTime,
-        localNascimento: values.birthPlace,
-      };
-      
-      const result = await detailedChartInterpretations({
-        birthChartData: JSON.stringify(birthChartDataForAI, null, 2),
-      });
-
-      setInterpretation(result);
-    } catch (e: any) {
-      const errorMessage = e.message || '';
-      if (errorMessage.includes('API key') || errorMessage.includes('suspended') || errorMessage.includes('expired')) {
-        setError('Sua chave de API é inválida ou expirou. Por favor, gere uma nova chave no Google AI Studio e atualize-a na página de Configurações.');
-      } else {
-        setError('Falha ao gerar a interpretação do seu mapa astral. Por favor, tente novamente.');
-      }
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  if (!isClient) {
-    return (
-        <div className="container mx-auto max-w-4xl space-y-8">
-            <header className="space-y-2">
-                <Skeleton className="h-12 w-2/3" />
-                <Skeleton className="h-6 w-1/3" />
-            </header>
-            <Card>
-                <CardHeader>
-                    <Skeleton className="h-8 w-1/2" />
-                    <Skeleton className="h-4 w-3/4" />
-                </CardHeader>
-                <CardContent>
-                    <div className="space-y-6">
-                        <Skeleton className="h-10 w-full" />
-                        <Skeleton className="h-10 w-full" />
-                        <Skeleton className="h-10 w-full" />
-                    </div>
-                </CardContent>
-            </Card>
-        </div>
-    );
-  }
-  
-  if (isApiKeyConfigured === false) {
-    return <ApiKeyNotConfigured />;
+  function onSubmit(values: BirthChartFormValues) {
+    setFormData(values);
+    const staticInterpretation = getStaticInterpretation(values.name, values.birthDate);
+    setInterpretation(staticInterpretation);
   }
 
   return (
@@ -125,7 +54,7 @@ export default function BirthChartPage() {
       <Card>
         <CardHeader>
           <CardTitle>Calcule seu Mapa</CardTitle>
-          <CardDescription>Insira seus dados de nascimento para gerar uma interpretação personalizada.</CardDescription>
+          <CardDescription>Insira seus dados de nascimento para gerar uma interpretação astrológica.</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -210,74 +139,19 @@ export default function BirthChartPage() {
                   )}
                 />
               </div>
-              <Button type="submit" disabled={loading} className="w-full md:w-auto">
-                {loading ? (
-                  <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Gerando...</>
-                ) : (
-                  <><Wand2 className="mr-2 h-4 w-4" /> Interpretar meu Mapa</>
-                )}
+              <Button type="submit" className="w-full md:w-auto">
+                  <Wand2 className="mr-2 h-4 w-4" /> Interpretar meu Mapa
               </Button>
             </form>
           </Form>
         </CardContent>
       </Card>
       
-      {loading && <InterpretationSkeleton />}
-      {error && <InterpretationError message={error} />}
-      {interpretation && formData && <InterpretationResult interpretation={interpretation.interpretation} formData={formData} />}
+      {interpretation && formData && <InterpretationResult interpretation={interpretation} formData={formData} />}
 
     </div>
   );
 }
-
-const InterpretationSkeleton = () => (
-    <Card className="mt-8">
-        <CardHeader>
-            <Skeleton className="h-8 w-2/3" />
-            <Skeleton className="h-4 w-1/3" />
-        </CardHeader>
-        <CardContent className="space-y-4">
-            <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-4 w-5/6" />
-            <div className="pt-4 space-y-4">
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-4 w-3/4" />
-            </div>
-        </CardContent>
-    </Card>
-)
-
-const InterpretationError = ({ message }: { message: string }) => (
-    <Alert variant="destructive" className="mt-8">
-        <AlertCircle className="h-4 w-4" />
-        <AlertTitle>Erro na Interpretação</AlertTitle>
-        <AlertDescription>
-          {message}
-          {message.includes("chave de API") && (
-            <Button variant="link" asChild className="p-0 h-auto mt-2">
-                <Link href="/settings">Ir para Configurações</Link>
-            </Button>
-          )}
-        </AlertDescription>
-    </Alert>
-)
-
-const ApiKeyNotConfigured = () => (
-    <div className="container mx-auto max-w-4xl space-y-8 text-center">
-        <Alert>
-            <AlertCircle className="h-4 w-4" />
-            <AlertTitle>Funcionalidade de IA Desativada</AlertTitle>
-            <AlertDescription>
-                <p>Para calcular seu mapa astral, você precisa configurar uma chave de API do Google AI.</p>
-                <Button variant="link" asChild className="p-0 h-auto mt-2">
-                    <Link href="/settings">Ir para a página de Configurações</Link>
-                </Button>
-            </AlertDescription>
-        </Alert>
-    </div>
-);
 
 const InterpretationResult = ({ interpretation, formData }: { interpretation: string; formData: BirthChartFormValues }) => (
     <Card className="mt-8 animate-in fade-in-50 duration-500">
@@ -288,7 +162,7 @@ const InterpretationResult = ({ interpretation, formData }: { interpretation: st
         <CardContent>
             <div className="prose prose-invert max-w-none text-lg leading-relaxed space-y-4">
               {interpretation.split('\n\n').map((paragraph, index) => (
-                <p key={index}>{paragraph.replace(/\n/g, ' ')}</p>
+                <p key={index}>{paragraph}</p>
               ))}
             </div>
         </CardContent>
