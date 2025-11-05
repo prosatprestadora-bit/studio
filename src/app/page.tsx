@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Heart, Sparkles, Gift, Copy } from 'lucide-react';
@@ -120,7 +120,7 @@ const ZodiacGrid = () => (
               <ZodiacIcon sign={sign.name} className="h-8 w-8 text-primary" />
               {sign.name}
             </DialogTitle>
-            <p className="text-sm text-muted-foreground pt-1">{sign.dateRange}</p>
+            <DialogDescription className="text-sm text-muted-foreground pt-1">{sign.dateRange}</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4 text-left">
             <p className="leading-relaxed">{sign.description}</p>
