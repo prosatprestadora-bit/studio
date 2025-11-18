@@ -44,12 +44,12 @@
           "type": "string",
           "description": "The generated horoscope text."
         },
-        "userAccountId": {
+        "userProfileId": {
           "type": "string",
           "description": "A reference to the UserProfile this horoscope belongs to."
         }
       },
-      "required": ["date", "sign", "text", "userAccountId"]
+      "required": ["date", "sign", "text", "userProfileId"]
     },
     "Article": {
       "title": "Article",

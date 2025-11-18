@@ -4,7 +4,7 @@
  * @core_philosophy This ruleset enforces a strict user-ownership model for user-specific data
  * and allows public read access to articles, with owner-only write access.
  *
- * @data_structure All user-specific data (UserAccounts and DailyHoroscopes) is nested under
+ * @data_structure All user-specific data (UserProfiles and DailyHoroscopes) is nested under
  * /users/{userId}, ensuring clear ownership. Articles are stored in a top-level /articles
  * collection for public access.
  *
@@ -26,15 +26,15 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Manages access to user account information. Only the owner can read, update, or delete their account.
-     * @path /users/{userId}/userAccounts/{userAccountId}
-     * @allow (create) User 'user123' can create their account if authenticated as 'user123'.
-     * @allow (get, update, delete) User 'user123' can access their account 'account456' if authenticated as 'user123'.
-     * @deny (create) User 'user456' cannot create an account under 'user123''s path.
-     * @deny (get, update, delete) User 'user456' cannot access 'user123''s account 'account456'.
+     * @description Manages access to user profile information. Only the owner can read, update, or delete their account.
+     * @path /users/{userId}/userProfiles/{profileId}
+     * @allow (create) User 'user123' can create their profile if authenticated as 'user123'.
+     * @allow (get, update, delete) User 'user123' can access their profile 'profile456' if authenticated as 'user123'.
+     * @deny (create) User 'user456' cannot create a profile under 'user123''s path.
+     * @deny (get, update, delete) User 'user456' cannot access 'user123''s profile 'profile456'.
      * @principle Enforces document ownership for all operations.
      */
-    match /users/{userId}/userAccounts/{userAccountId} {
+    match /users/{userId}/userProfiles/{profileId} {
       function isOwner(userId) {
         return request.auth != null && request.auth.uid == userId;
       }
