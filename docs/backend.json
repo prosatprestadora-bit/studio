@@ -1,56 +1,5 @@
 {
   "entities": {
-    "UserProfile": {
-      "title": "User Profile",
-      "description": "Represents the profile information of a registered user.",
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "The unique identifier for the user, matching the Firebase Auth UID."
-        },
-        "email": {
-          "type": "string",
-          "format": "email",
-          "description": "The user's email address."
-        },
-        "name": {
-          "type": "string",
-          "description": "The user's display name."
-        },
-        "birthDate": {
-          "type": "string",
-          "format": "date",
-          "description": "The user's date of birth."
-        }
-      },
-      "required": ["id", "email"]
-    },
-    "DailyHoroscope": {
-      "title": "Daily Horoscope",
-      "description": "Stores a user's daily horoscope reading.",
-      "type": "object",
-      "properties": {
-        "date": {
-          "type": "string",
-          "format": "date",
-          "description": "The date for which the horoscope was generated."
-        },
-        "sign": {
-          "type": "string",
-          "description": "The zodiac sign for the horoscope."
-        },
-        "text": {
-          "type": "string",
-          "description": "The generated horoscope text."
-        },
-        "userProfileId": {
-          "type": "string",
-          "description": "A reference to the UserProfile this horoscope belongs to."
-        }
-      },
-      "required": ["date", "sign", "text", "userProfileId"]
-    },
     "Article": {
       "title": "Article",
       "description": "Represents an article in the mystical library.",
@@ -73,21 +22,9 @@
     }
   },
   "auth": {
-    "providers": ["email"]
+    "providers": []
   },
   "firestore": {
-    "/users/{userId}": {
-      "schema": {
-        "$ref": "#/entities/UserProfile"
-      },
-      "description": "Stores user profile information, keyed by the user's authentication ID."
-    },
-    "/users/{userId}/dailyHoroscopes/{horoscopeId}": {
-      "schema": {
-        "$ref": "#/entities/DailyHoroscope"
-      },
-      "description": "Stores daily horoscopes for each user."
-    },
     "/articles/{articleId}": {
       "schema": {
         "$ref": "#/entities/Article"

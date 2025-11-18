@@ -3,8 +3,6 @@ import { Inter, Lexend_Deca } from 'next/font/google';
 import { cn } from '@/lib/utils';
 import { Toaster } from '@/components/ui/toaster';
 import { AppLayout } from '@/components/layout/app-layout';
-import { FirebaseClientProvider } from '@/firebase';
-import { AuthProvider } from '@/components/auth/auth-provider';
 
 const fontBody = Inter({
   subsets: ['latin'],
@@ -31,12 +29,8 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" suppressHydrationWarning>
       <body className={cn('antialiased', fontBody.variable, fontHeadline.variable)}>
-        <FirebaseClientProvider>
-          <AuthProvider>
-            <AppLayout>{children}</AppLayout>
-            <Toaster />
-          </AuthProvider>
-        </FirebaseClientProvider>
+        <AppLayout>{children}</AppLayout>
+        <Toaster />
       </body>
     </html>
   );

@@ -3,7 +3,7 @@
 import type { FC, PropsWithChildren } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookOpen, Home, Sparkles, Star, Layers, Settings, LogIn } from 'lucide-react';
+import { BookOpen, Home, Sparkles, Star, Layers, Settings } from 'lucide-react';
 import {
   SidebarProvider,
   Sidebar,
@@ -18,21 +18,16 @@ import {
   SidebarSeparator,
 } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
-import { useUser } from '@/components/auth/auth-provider';
-import { UserNav } from './user-nav';
 
 const navItems = [
-  { href: '/', label: 'Painel', icon: Home, protected: true },
-  { href: '/birth-chart', label: 'Mapa Astral', icon: Star, protected: true },
-  { href: '/tarot', label: 'Leitura de Tarô', icon: Layers, protected: true },
-  { href: '/library', label: 'Biblioteca Mística', icon: BookOpen, protected: false },
+  { href: '/', label: 'Painel', icon: Home },
+  { href: '/birth-chart', label: 'Mapa Astral', icon: Star },
+  { href: '/tarot', label: 'Leitura de Tarô', icon: Layers },
+  { href: '/library', label: 'Biblioteca Mística', icon: BookOpen },
 ];
 
 export const AppLayout: FC<PropsWithChildren> = ({ children }) => {
   const pathname = usePathname();
-  const { user, isLoading } = useUser();
-
-  const filteredNavItems = navItems.filter(item => !item.protected || (item.protected && user));
 
   return (
     <SidebarProvider>
@@ -49,7 +44,7 @@ export const AppLayout: FC<PropsWithChildren> = ({ children }) => {
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
-            {filteredNavItems.map((item) => (
+            {navItems.map((item) => (
               <SidebarMenuItem key={item.href}>
                 <SidebarMenuButton
                   asChild
@@ -66,7 +61,7 @@ export const AppLayout: FC<PropsWithChildren> = ({ children }) => {
           </SidebarMenu>
         </SidebarContent>
         <SidebarSeparator />
-        <SidebarFooter className='flex flex-col gap-2'>
+        <SidebarFooter>
             <SidebarMenu>
                 <SidebarMenuItem>
                     <SidebarMenuButton asChild isActive={pathname === '/settings'} tooltip={{children: 'Configurações'}}>
@@ -77,12 +72,6 @@ export const AppLayout: FC<PropsWithChildren> = ({ children }) => {
                     </SidebarMenuButton>
                 </SidebarMenuItem>
             </SidebarMenu>
-            <div className='p-2 flex justify-center group-data-[collapsible=icon]:hidden'>
-              <UserNav />
-            </div>
-            <div className='hidden p-2 justify-center group-data-[collapsible=icon]:flex'>
-              <UserNav />
-            </div>
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
@@ -91,7 +80,6 @@ export const AppLayout: FC<PropsWithChildren> = ({ children }) => {
                 <SidebarTrigger />
                 <h1 className="font-headline text-xl font-bold text-primary">AstroSer</h1>
             </div>
-            <UserNav />
         </header>
         <main className="flex-1 p-4 md:p-6">{children}</main>
       </SidebarInset>

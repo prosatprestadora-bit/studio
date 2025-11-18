@@ -15,7 +15,6 @@ import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { getStaticInterpretation } from '@/lib/static-interpretations';
-import { ProtectedRoute } from '@/components/auth/protected-route';
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'O nome deve ter pelo menos 2 caracteres.' }),
@@ -26,7 +25,7 @@ const formSchema = z.object({
 
 type BirthChartFormValues = z.infer<typeof formSchema>;
 
-function BirthChartPageContent() {
+export default function BirthChartPage() {
   const [interpretation, setInterpretation] = useState<string | null>(null);
   const [formData, setFormData] = useState<BirthChartFormValues | null>(null);
 
@@ -169,11 +168,3 @@ const InterpretationResult = ({ interpretation, formData }: { interpretation: st
         </CardContent>
     </Card>
 )
-
-export default function BirthChartPage() {
-    return (
-        <ProtectedRoute>
-            <BirthChartPageContent />
-        </ProtectedRoute>
-    );
-}

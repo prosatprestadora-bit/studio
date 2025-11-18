@@ -1,89 +1,9 @@
-/**
- * @file Firestore Security Rules for AstroSelf.
- *
- * @core_philosophy This ruleset enforces a strict user-ownership model for user-specific data
- * and allows public read access to articles, with owner-only write access.
- *
- * @data_structure User-specific data (Profiles and Horoscopes) is stored under /users/{userId}.
- * A user's profile is the document at /users/{userId}, and their horoscopes are in a subcollection.
- * Articles are stored in a top-level /articles collection for public access.
- *
- * @key_security_decisions
- * - User listing is disallowed.
- * - Articles are publicly readable but only modifiable by the author.
- * - Data validation is minimized to essential authorization checks, allowing flexibility
- * during prototyping.
- *
- * @denormalization_for_authorization The `userProfileId` field is used within the
- * `DailyHoroscope` documents, which explicitly links the horoscope to the user. This ensures
- * clear ownership and simplifies security rules.
- *
- * @structural_segregation User-specific data is stored in a top-level /users collection, while public
- * data (articles) is stored in a top-level /articles collection.
- */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    /**
-     * @description Manages access to user profile documents. A user's profile is their document in the /users collection.
-     * @path /users/{userId}
-     * @allow (create, get, update, delete) A user can only manage their own profile document.
-     * @deny (list) Listing all users is not allowed.
-     * @principle Enforces document ownership for all operations.
-     */
-    match /users/{userId} {
-      function isOwner() {
-        return request.auth != null && request.auth.uid == userId;
-      }
-      
-      allow read, update, delete: if isOwner();
-      // Allow create if the document ID matches the user's UID and the `id` field in the data also matches.
-      allow create: if isOwner() && request.resource.data.id == userId;
-      allow list: if false;
-    }
-
-    /**
-     * @description Manages access to daily horoscopes. Only the owner can manage their horoscopes.
-     * @path /users/{userId}/dailyHoroscopes/{horoscopeId}
-     * @allow (create) User 'user123' can create a horoscope under their ID.
-     * @allow (get, list, update, delete) User 'user123' can access their own horoscopes.
-     * @deny User 'user456' cannot access or create horoscopes under 'user123''s ID.
-     * @principle Enforces document ownership for all operations via the path.
-     */
-    match /users/{userId}/dailyHoroscopes/{horoscopeId} {
-      function isOwner() {
-        return request.auth != null && request.auth.uid == userId;
-      }
-      
-      // The user can do anything with their own horoscopes. The path ensures ownership.
-      allow read, write: if isOwner() && request.resource.data.userProfileId == userId;
-    }
-
-    /**
-     * @description Manages access to articles. Allows public read access, but only the author can create, update, or delete.
-     * @path /articles/{articleId}
-     * @allow (get, list) Anyone can read articles.
-     * @allow (create) An authenticated user can create an article, setting themselves as the author.
-     * @allow (update, delete) Only the original author of the article can modify or delete it.
-     * @principle Allows public reads, enforces document ownership for writes.
-     */
     match /articles/{articleId} {
-       function isSignedIn() {
-        return request.auth != null;
-      }
-
-      function isAuthor() {
-        return isSignedIn() && request.resource.data.author == request.auth.uid;
-      }
-
-      function isExistingAuthor() {
-        return isSignedIn() && resource.data.author == request.auth.uid;
-      }
-
-      allow get, list: if true;
-      allow create: if isAuthor();
-      allow update, delete: if isExistingAuthor();
+      allow read: if true;
+      allow write: if false; 
     }
   }
 }
