@@ -11,8 +11,9 @@ import { zodiacSigns, zodiacCompatibility, dailyInspirations } from '@/lib/data'
 import { ZodiacIcon } from '@/components/icons/zodiac-icons';
 import { useToast } from "@/hooks/use-toast";
 import { Input } from '@/components/ui/input';
+import { ProtectedRoute } from '@/components/auth/protected-route';
 
-export default function DashboardPage() {
+function DashboardPageContent() {
   const [horoscope, setHoroscope] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [currentDate, setCurrentDate] = useState<string | null>(null);
@@ -233,3 +234,11 @@ const ReferAndEarnCard = () => {
     </Card>
   );
 };
+
+export default function DashboardPage() {
+    return (
+        <ProtectedRoute>
+            <DashboardPageContent />
+        </ProtectedRoute>
+    );
+}

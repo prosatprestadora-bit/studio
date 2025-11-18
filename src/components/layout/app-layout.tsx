@@ -22,7 +22,7 @@ import { useUser } from '@/components/auth/auth-provider';
 import { UserNav } from './user-nav';
 
 const navItems = [
-  { href: '/', label: 'Painel', icon: Home, protected: false },
+  { href: '/', label: 'Painel', icon: Home, protected: true },
   { href: '/birth-chart', label: 'Mapa Astral', icon: Star, protected: true },
   { href: '/tarot', label: 'Leitura de Tarô', icon: Layers, protected: true },
   { href: '/library', label: 'Biblioteca Mística', icon: BookOpen, protected: false },
