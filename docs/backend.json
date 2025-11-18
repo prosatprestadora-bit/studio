@@ -76,7 +76,7 @@
     "providers": ["email"]
   },
   "firestore": {
-    "/users/{userId}/userProfiles/{profileId}": {
+    "/users/{userId}": {
       "schema": {
         "$ref": "#/entities/UserProfile"
       },

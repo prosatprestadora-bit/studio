@@ -4,9 +4,9 @@
  * @core_philosophy This ruleset enforces a strict user-ownership model for user-specific data
  * and allows public read access to articles, with owner-only write access.
  *
- * @data_structure All user-specific data (UserProfiles and DailyHoroscopes) is nested under
- * /users/{userId}, ensuring clear ownership. Articles are stored in a top-level /articles
- * collection for public access.
+ * @data_structure User-specific data (Profiles and Horoscopes) is stored under /users/{userId}.
+ * A user's profile is the document at /users/{userId}, and their horoscopes are in a subcollection.
+ * Articles are stored in a top-level /articles collection for public access.
  *
  * @key_security_decisions
  * - User listing is disallowed.
@@ -18,70 +18,54 @@
  * `DailyHoroscope` documents, which explicitly links the horoscope to the user. This ensures
  * clear ownership and simplifies security rules.
  *
- * @structural_segregation User-specific data is stored in user subcollections, while public
- * data (articles) is stored in a top-level collection.
+ * @structural_segregation User-specific data is stored in a top-level /users collection, while public
+ * data (articles) is stored in a top-level /articles collection.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Manages access to user profile information. Only the owner can read, update, or delete their account.
-     * @path /users/{userId}/userProfiles/{profileId}
-     * @allow (create) User 'user123' can create their profile if authenticated as 'user123'.
-     * @allow (get, update, delete) User 'user123' can access their profile 'profile456' if authenticated as 'user123'.
-     * @deny (create) User 'user456' cannot create a profile under 'user123''s path.
-     * @deny (get, update, delete) User 'user456' cannot access 'user123''s profile 'profile456'.
+     * @description Manages access to user profile documents. A user's profile is their document in the /users collection.
+     * @path /users/{userId}
+     * @allow (create, get, update, delete) A user can only manage their own profile document.
+     * @deny (list) Listing all users is not allowed.
      * @principle Enforces document ownership for all operations.
      */
-    match /users/{userId}/userProfiles/{profileId} {
-      function isOwner(userId) {
+    match /users/{userId} {
+      function isOwner() {
         return request.auth != null && request.auth.uid == userId;
       }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
-      allow get: if isOwner(userId);
+      
+      allow read, update, delete: if isOwner();
+      // Allow create if the document ID matches the user's UID and the `id` field in the data also matches.
+      allow create: if isOwner() && request.resource.data.id == userId;
       allow list: if false;
-      allow create: if isOwner(userId) && request.resource.data.id == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
-      allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Manages access to daily horoscopes. Only the owner can read, create, update, or delete their horoscopes.
+     * @description Manages access to daily horoscopes. Only the owner can manage their horoscopes.
      * @path /users/{userId}/dailyHoroscopes/{horoscopeId}
      * @allow (create) User 'user123' can create a horoscope under their ID.
-     * @allow (get, update, delete) User 'user123' can access their horoscope 'horoscope789'.
-     * @deny (create) User 'user456' cannot create a horoscope under 'user123''s ID.
-     * @deny (get, update, delete) User 'user456' cannot access 'user123''s horoscope 'horoscope789'.
-     * @principle Enforces document ownership for all operations.
+     * @allow (get, list, update, delete) User 'user123' can access their own horoscopes.
+     * @deny User 'user456' cannot access or create horoscopes under 'user123''s ID.
+     * @principle Enforces document ownership for all operations via the path.
      */
     match /users/{userId}/dailyHoroscopes/{horoscopeId} {
-      function isOwner(userId) {
+      function isOwner() {
         return request.auth != null && request.auth.uid == userId;
       }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.userProfileId == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.userProfileId == resource.data.userProfileId;
-      allow delete: if isExistingOwner(userId);
+      
+      // The user can do anything with their own horoscopes. The path ensures ownership.
+      allow read, write: if isOwner() && request.resource.data.userProfileId == userId;
     }
 
     /**
      * @description Manages access to articles. Allows public read access, but only the author can create, update, or delete.
      * @path /articles/{articleId}
      * @allow (get, list) Anyone can read articles.
-     * @allow (create) User 'author123' can create an article if authenticated as 'author123'.
-     * @allow (update, delete) User 'author123' can update/delete their article.
-     * @deny (create) User 'user456' cannot create an article with 'author' field set to 'author123'.
-     * @deny (update, delete) User 'user456' cannot update/delete 'author123''s article.
+     * @allow (create) An authenticated user can create an article, setting themselves as the author.
+     * @allow (update, delete) Only the original author of the article can modify or delete it.
      * @principle Allows public reads, enforces document ownership for writes.
      */
     match /articles/{articleId} {
@@ -89,18 +73,17 @@ service cloud.firestore {
         return request.auth != null;
       }
 
-      function isOwner(authorId) {
-        return isSignedIn() && request.auth.uid == authorId;
+      function isAuthor() {
+        return isSignedIn() && request.resource.data.author == request.auth.uid;
       }
 
-       function isExistingOwner(authorId) {
-        return isOwner(authorId) && resource != null;
+      function isExistingAuthor() {
+        return isSignedIn() && resource.data.author == request.auth.uid;
       }
 
       allow get, list: if true;
-      allow create: if isSignedIn() && request.resource.data.author == request.auth.uid;
-      allow update: if isExistingOwner(resource.data.author);
-      allow delete: if isExistingOwner(resource.data.author);
+      allow create: if isAuthor();
+      allow update, delete: if isExistingAuthor();
     }
   }
 }
