@@ -8,6 +8,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Wand2, Shuffle } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { tarotInterpretations } from '@/lib/static-interpretations';
+import { ProtectedRoute } from '@/components/auth/protected-route';
+
 
 const majorArcana = Object.keys(tarotInterpretations) as (keyof typeof tarotInterpretations)[];
 
@@ -16,7 +18,7 @@ const getRandomCard = () => {
     return majorArcana[Math.floor(Math.random() * majorArcana.length)];
 }
 
-export default function TarotPage() {
+function TarotPageContent() {
   const [interpretation, setInterpretation] = useState<string | null>(null);
   const [drawnCard, setDrawnCard] = useState<string | null>(null);
   const [isClient, setIsClient] = useState(false);
@@ -144,4 +146,12 @@ const InterpretationResult = ({ interpretation, cardName, onReset }: { interpret
         </div>
     </Card>
   )
+}
+
+export default function TarotPage() {
+    return (
+        <ProtectedRoute>
+            <TarotPageContent />
+        </ProtectedRoute>
+    );
 }
